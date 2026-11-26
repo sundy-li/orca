@@ -32,10 +32,11 @@ import {
   inheritWindowsDiscoveryPath,
   readWindowsDiscoveryPath
 } from '../../pty/environment/windows-app-path'
-import type {
-  AcpHostBackendInput,
-  AcpHostBackendSettings,
-  AcpLaunchSpec
+import {
+  isBuiltinAcpAgent,
+  type AcpHostBackendInput,
+  type AcpHostBackendSettings,
+  type AcpLaunchSpec
 } from './acp-launch-contract'
 
 const withCommandSettingArgs = (spec: AcpLaunchSpec, resolved: StructuredAgentCommand) =>
@@ -81,7 +82,10 @@ export function resolveAcpLaunchCommand(
       resolveStructuredAgentCommand(spec.agent, settings, { pathEnv: searchPath, homePath }, stock)
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (
+    !managedRuntime ||
+    (isBuiltinAcpAgent(spec.agent) && hasExplicitTuiLaunchCommand(settings, spec.agent))
+  ) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
@@ -119,7 +123,10 @@ export async function resolveAcpLaunchCommandAsync(
       )
     )
   const { managedRuntime } = spec
-  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+  if (
+    !managedRuntime ||
+    (isBuiltinAcpAgent(spec.agent) && hasExplicitTuiLaunchCommand(settings, spec.agent))
+  ) {
     return resolve(pathEnv)
   }
   const pin = managedRuntime.pin()
