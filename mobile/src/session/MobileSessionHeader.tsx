@@ -10,6 +10,7 @@ import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { MobileSourceControlButton } from './MobileSourceControlButton'
 import { MobileSessionTabBar } from './tabs/MobileSessionTabBar'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
+import { sessionHeaderMeta } from './session-header-meta'
 import type { SessionTitleCard } from './tabs/use-session-title-card'
 import { styles } from './mobile-session-styles'
 import { colors, spacing } from '../theme/mobile-theme'
@@ -114,11 +115,11 @@ export function MobileSessionHeader({
         connState={statusDot.state}
         verdict={statusDot.verdict}
         details={details}
-        meta={
-          botStatus && presentedConnState === 'connected' && !connectionEscalated
-            ? botStatus.line
-            : terminalSummary
-        }
+        meta={sessionHeaderMeta({
+          bot: presentedConnState === 'connected' && !connectionEscalated ? botStatus : null,
+          terminalSummary,
+          t
+        })}
         centered={!tabsInTopBar}
         showConnectionRetry={showConnectionRetry}
         onRetry={() => {

@@ -12,7 +12,6 @@ import { readAgentSessionErrorRefusal } from '../../../src/shared/agent-session/
 import { readBotAgentChoices } from '../bots/new-bot-host-reads'
 import type { BotAgent } from '../../../src/shared/bot-types'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
-import { botStatusLine } from '../bots/host-bot-row-facts'
 import { hostBotsKey } from '../bots/host-bots-read'
 import { botAgentLabel, botStatusFromDots } from '../bots/mobile-bot-sheet-copy'
 import { useRouteBot } from '../bots/use-route-bot'
@@ -108,8 +107,8 @@ export function useMobileSessionBot(
         (routeBot.activity?.workers ?? []).map((row) => row.dot),
         routeBot.bot.paused
       )
-    return { status, line: botStatusLine(status, routeBot.bot.paused, t) }
-  }, [routeBot, visibleTabs, now, t])
+    return { status, paused: routeBot.bot.paused }
+  }, [routeBot, visibleTabs, now])
 
   // The agents the host can start a side chat on, read as + opens; only the bot's own until then.
   const [agentChoices, setAgentChoices] = useState<readonly BotAgent[] | null>(null)
