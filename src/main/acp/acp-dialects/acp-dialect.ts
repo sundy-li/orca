@@ -182,6 +182,9 @@ export type AcpDialectNotification =
        *  reported `usage.used`. */
       billedUsed?: AgentSessionContextUsed
       backgroundTasks?: AcpBackgroundTaskUpdate[]
+      /** `backgroundTasks` lists every running task of this session: one running here but
+       *  missing from the list is gone. */
+      backgroundTaskRoster?: { sessionId: string }
       subagents?: AcpSubagentUpdate[]
       child?: AcpChildSessionReport
       threadGoal?: AcpThreadGoalReport

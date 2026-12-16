@@ -1,9 +1,11 @@
 import type { AgentJournalToolCallItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { ToolCallUpdate } from '../generated/acp-protocol.generated'
+import type { InitializeResponse, ToolCallUpdate } from '../generated/acp-protocol.generated'
 import type { AcpAgentError } from '../transport/acp-errors'
 
 /** Orca's own stop of an agent's background task. */
 export type AcpBackgroundTaskStop = {
+  /** False skips the probe: the agent's startup reply shows it has no such route. */
+  supported?(initialized: InitializeResponse): boolean
   /** Probe without a target to establish support without killing a task. */
   probe: { method: string; params: unknown }
   /** Only explicit route rejection hides Stop. */
