@@ -1,4 +1,5 @@
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { ChatAgentId } from '../agent-launch/custom-acp/custom-acp-agent'
 import type { AgentLaunchInputViews } from '../agent-launch/choices/agent-launch-choices'
 import type { AgentStartupPlan } from '../agent-launch/startup/tui-agent-startup'
 import type { AgentJournalSkillRef } from '../agent-session/journal/agent-session-journal-types'
@@ -77,7 +78,7 @@ export type OwnershipWorktreeCreationLaunchPayload = {
   readonly kind: 'worktree-creation'
   readonly creationId: string
   readonly repoId: string
-  readonly agent: TuiAgent | null
+  readonly agent: ChatAgentId | null
   readonly agentLaunchRoute?: OwnershipAgentLaunchRoute
   readonly requestedSurface?: 'chat' | 'terminal'
   readonly structuredLaunch: boolean
