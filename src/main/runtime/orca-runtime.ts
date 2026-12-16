@@ -7,7 +7,7 @@ import { chatReplyFollowUp } from './rpc/methods/orchestration/messaging/reply-f
 import type { SessionOptionValue } from '../../shared/native-chat/input/native-chat-session-options'
 import type { RuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { installRuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
-import { publishNativeChatPreferenceChanges } from './agent-session/launch/runtime-native-chat-preference-events'
+import { installRuntimeChatSettings } from './agent-session/launch/runtime-chat-settings'
 import { watchManualAccountSwitches } from './agent-session/installation/manual-switch-limited-agents'
 import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
@@ -40,7 +40,6 @@ import * as Layout from './terminal/layout/runtime-layout-apply'
 import type { TerminalCreateOptions } from './terminal/launch/terminal-create-options'
 import type { StructuredAgentAvailabilityReader as AvailabilityReader } from './agent-session/launch/structured-agent-availability'
 import { LazyStructuredAgentAvailability } from './agent-session/launch/lazy-structured-agent-availability'
-import { installCustomAcpAgentSettings } from '../acp/custom/custom-acp-agent-registry'
 import { PairedServerRowsProducer } from './sidebar-inputs/workspace-rows/paired-server-rows-producer'
 import { RepoIconDataUrls } from './sidebar-inputs/repo-icons/repo-icon-data-urls'
 import { getMainHttpClient } from '../network/http-client'
@@ -206,11 +205,10 @@ class OrcaRuntimeService extends OrcaRuntimeWithWindowOwnership {
     registerWorktreeCatalogRoutes(this.store, (repoId) => this.notifyPublishedCatalog(repoId))
     publishWorkspaceViewChanges(this.store, (event) => this.emitClientEvent(event))
     withBotHosts((bots) => bots.publishBotViewChanges(this.store, this))
-    publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
+    installRuntimeChatSettings(this.store, (event) => this.emitClientEvent(event))
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
     watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
-    installCustomAcpAgentSettings(this.store)
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
     this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
     withBotHosts((bots) => {

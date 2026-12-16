@@ -32,12 +32,12 @@ import {
   inheritWindowsDiscoveryPath,
   readWindowsDiscoveryPath
 } from '../../pty/environment/windows-app-path'
-import {
-  isBuiltinAcpAgent,
-  type AcpHostBackendInput,
-  type AcpHostBackendSettings,
-  type AcpLaunchSpec
+import type {
+  AcpHostBackendInput,
+  AcpHostBackendSettings,
+  AcpLaunchSpec
 } from './acp-launch-contract'
+import { isBuiltinAcpAgent } from './acp-agent-id'
 
 const withCommandSettingArgs = (spec: AcpLaunchSpec, resolved: StructuredAgentCommand) =>
   spec.commandSettingArgs
