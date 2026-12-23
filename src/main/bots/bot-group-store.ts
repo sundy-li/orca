@@ -52,6 +52,8 @@ type BotGroupStoreBackendKeys =
   | 'getBotGroupPendingContext'
   | 'markBotGroupOperationsDelivered'
   | 'runBotGroupTransaction'
+  | 'listBotGroupMemory'
+  | 'writeBotGroupMemory'
   | 'updateBotGroupMessage'
   | 'findBotGroupMailLine'
 
@@ -198,6 +200,11 @@ export class BotGroupStore {
     beforeSequence = Number.MAX_SAFE_INTEGER
   ): BotGroupMessage[] {
     return this.backend.listBotGroupRoomMessages(groupId, threadId, limit, beforeSequence)
+  }
+
+  /** Each group's notes, a member's own and the leader's shared ones; `bot-group-memory` checks who writes. */
+  get memory(): Pick<BotGroupStoreBackend, 'listBotGroupMemory' | 'writeBotGroupMemory'> {
+    return this.backend
   }
 
   get roomReplies(): Pick<BotGroupStoreBackend, keyof typeof botGroupReplyDbMethods> {

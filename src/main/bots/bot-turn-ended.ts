@@ -1,5 +1,7 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { botGroupRoomOfSession } from './bot-group-runtime'
+import { botGroupRoomOfSession, runtimeBotGroups } from './bot-group-runtime'
+import { groupMemoryRules, withGroupMemoryNote } from './bot-group-memory'
+import { botSessionCliCommand } from './bot-session-cli-command'
 import { botGroupRoomMembers, isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { captureFolderWorkspaceReads } from '../persistence/restoring-sessions/folder-workspace-write-options'
@@ -180,7 +182,16 @@ export function botSessionHooks(runtime: OrcaRuntimeService): BotSessionHooks {
         ),
     groupRoomOf: (sessionId) => botGroupRoomOfSession(runtime, sessionId),
     recentChats: notes.recentChats,
-    unansweredQuestionNote: notes.turnNote,
+    unansweredQuestionNote: withGroupMemoryNote(notes.turnNote, (botId, sessionId) =>
+      isBotGroupMemberSession(sessionId)
+        ? groupMemoryRules(
+            runtimeBotGroups(runtime).store,
+            botId,
+            sessionId,
+            botSessionCliCommand(sessionId)
+          )
+        : null
+    ),
     chatsOf: async (bot, sessionId) => {
       const { readBotChats } = await import('../runtime/rpc/methods/bots-chats')
       return readBotChats(runtime, bot, sessionId, true, 'sessions')

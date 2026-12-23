@@ -17,6 +17,11 @@ import type {
   BotMemoryHistoryRow,
   BotMemoryHistoryView
 } from '../../../../shared/bots/bot-memory-history'
+import { BotGroupMemoryWrite } from '../../../../shared/rpc-contract/bot-group-memory-params'
+import { isBotGroupMemberSession } from '../../../../shared/bots/bot-group'
+import { writeGroupMemory } from '../../../bots/bot-group-memory'
+import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+import { botOfToken } from '../../../bots/bot-of-caller'
 import { botHomeFolder } from '../../../bots/bot-home'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { readBotChats } from './bots-chats'
@@ -45,6 +50,30 @@ async function historyView(
 
 export const BOT_MEMORY_METHODS = [
   defineMethod({
+    // A group member's notes about this group; its token proves which bot is writing.
+    name: 'bots.memory.group',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotGroupMemoryWrite,
+    handler: (params, context) => {
+      const { runtime, pairedDeviceId } = context
+      runtime.bots.assertEnabled()
+      const caller = botOfToken(runtime, params.botToken, pairedDeviceId)
+      if (
+        caller.kind !== 'bot' ||
+        caller.bot.paused ||
+        !isBotGroupMemberSession(params.callerSessionId)
+      ) {
+        throw new InvalidArgumentError('Run this from an active group member session.')
+      }
+      try {
+        return { saved: writeGroupMemory(runtimeBotGroups(runtime).store, caller.bot.id, params) }
+      } catch (error) {
+        throw new InvalidArgumentError(error instanceof Error ? error.message : String(error))
+      }
+    }
+  }),
+  defineMethod({
     // The one way a fact leaves a bot's MEMORY.md: a turn end puts back any other removal.
     name: 'bots.memory.forget',
     permission: 'workspace',
@@ -53,6 +82,11 @@ export const BOT_MEMORY_METHODS = [
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()
       const { bot, caller } = namedOrCallerBot(params, context)
+      if (caller && isBotGroupMemberSession(caller)) {
+        throw new InvalidArgumentError(
+          "Use bot memory group --topic '<key>' --remove in a group chat."
+        )
+      }
       return {
         forgot: await context.runtime.bots.memory.forget(
           bot.id,

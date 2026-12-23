@@ -185,6 +185,7 @@ import {
   BotSlackIconUpload,
   BotSlackIconWanted
 } from './bot-avatar-params'
+import { BotGroupMemoryWrite } from './bot-group-memory-params'
 import {
   BotOfferKey,
   BotRemoteOfferReceipt,
@@ -1620,6 +1621,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.lookAround.set': BotLookAroundSet,
   'bots.memory.edit': BotMemoryEdit,
   'bots.memory.forget': BotMemoryForget,
+  'bots.memory.group': BotGroupMemoryWrite,
   'bots.memory.history': BotChat,
   'bots.memory.undo': BotMemoryUndo,
   'bots.offer.abandon': BotRemoteOfferReservation,

@@ -104,6 +104,30 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, json, () => 'Started a new Home Chat. The old one stays in history.')
   },
+  'bot memory group': async ({ flags, client, json }) => {
+    const topic = getOptionalStringFlag(flags, 'topic')
+    const note = getOptionalStringFlag(flags, 'note')
+    const remove = flags.has('remove')
+    if (!topic || remove === flags.has('note') || (!remove && !note)) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Pass --topic and either --note or --remove.'
+      )
+    }
+    const botToken = readInjectedBotToken()
+    const { callerSessionId } = callerChat()
+    if (!botToken || !callerSessionId) {
+      throw new RuntimeClientError('invalid_argument', 'Run this from a group member chat.')
+    }
+    const result = await callBots<{ saved: string }>(client, 'bots.memory.group', {
+      callerSessionId,
+      botToken,
+      topic,
+      note: remove ? null : note,
+      shared: flags.has('shared')
+    })
+    printResult(result, json, () => (remove ? 'Removed group note.' : 'Saved group note.'))
+  },
   'bot memory forget': async ({ flags, client, json }) => {
     const fact = getOptionalStringFlag(flags, 'fact')
     if (!fact) {

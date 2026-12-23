@@ -10,6 +10,7 @@ import type { OrchestrationDbConnection } from '../orchestration-db'
 import * as botGroupMessageDbMethods from './bot-group-messages-db'
 import { botGroupOwnsFolder, parseRecord, readRecords } from './bot-group-records-db'
 import { botGroupMailDbMethods } from './bot-group-peer-mail-db'
+import { botGroupMemoryDbMethods, ensureBotGroupMemoryTable } from './bot-group-memory-db'
 import {
   deleteBotGroupReplyIntent,
   ensureBotGroupReplyIntents,
@@ -100,6 +101,7 @@ export function ensureBotGroupTables(this: OrchestrationDbConnection): boolean {
     CREATE TABLE IF NOT EXISTS bot_group_remote_asks_scanned (id INTEGER PRIMARY KEY CHECK (id = 1), sequence INTEGER NOT NULL);`)
   ensureBotGroupReplyTables(this)
   ensureBotGroupReplyIntents(this)
+  ensureBotGroupMemoryTable(this)
   for (const [table, field] of KEPT_FIELDS) {
     this.db.exec(keepFieldTrigger(table, field))
   }
@@ -222,6 +224,7 @@ export function deleteBotGroup(this: OrchestrationDbConnection, groupId: string)
       `DELETE FROM bot_group_peer_mail_operations WHERE operation_id IN (${ops})`,
       `DELETE FROM bot_group_operations WHERE message_id IN (${ofGroup})`,
       `DELETE FROM bot_group_remote_asks WHERE message_id IN (${ofGroup})`,
+      'DELETE FROM bot_group_memory WHERE group_id = ?',
       'DELETE FROM bot_group_pending WHERE group_id = ?',
       'DELETE FROM bot_group_messages WHERE group_id = ?',
       'DELETE FROM bot_group_sidebar WHERE group_id = ?',
@@ -251,6 +254,7 @@ const botGroupStoreDbMethods = {
   putBotGroup,
   deleteBotGroup,
   ...botGroupMailDbMethods,
+  ...botGroupMemoryDbMethods,
   ...botGroupMessageDbMethods
 }
 

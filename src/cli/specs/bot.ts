@@ -7,6 +7,7 @@ import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { SLACK_MARKDOWN, SLACK_MENTION, TEXT_FILE } from './slack'
 import { BOT_CHATS_CLOSE_COMMAND_SPEC } from './bot-chats-close'
+import { BOT_MEMORY_GROUP_COMMAND_SPEC } from './bot-memory-group'
 
 const BOT_NOTES = ['A bot lives on the computer that runs the command, in ~/.orca/bots/<name>.']
 
@@ -113,6 +114,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       'The old chat stays in history. Run from a bot’s Home Chat it starts that bot’s, once its owner asks.'
     ]
   },
+  BOT_MEMORY_GROUP_COMMAND_SPEC,
   {
     path: ['bot', 'memory', 'forget'],
     hidden: true,
