@@ -7112,6 +7112,8 @@
       "composerPlaceholder": "Message the group, @ to mention a bot",
       "repliesValue": "Replies: {{value0}}",
       "whoAnswers": "Who answers your messages",
+      "leader": "Group leader",
+      "leaderHint": "The leader coordinates tasks and summarizes replies. @mentions still go directly to members.",
       "peerAsked": "{{from}} asked {{to}}",
       "peerTold": "{{from}} told {{to}}",
       "peerFollowedUp": "{{bot}} followed up",

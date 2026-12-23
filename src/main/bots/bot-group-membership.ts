@@ -1,3 +1,4 @@
+import { assertGroupReplier } from '../../shared/bots/bot-group-leader'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
@@ -107,13 +108,8 @@ export async function updateBotGroup(
             []
         )
       const replyMode = input.replyMode ?? previous.replyMode
-      if (
-        replyMode.kind === 'bot' &&
-        input.replyMode &&
-        !bots.some((bot) => bot.id === replyMode.botId)
-      ) {
-        // A remote member answers when mentioned or in "all"; the default stays on this computer.
-        throw new BotFailureError('groupReplierGone')
+      if (input.replyMode) {
+        assertGroupReplier(replyMode, bots)
       }
       return await retireMembers(groups, {
         ...previous,

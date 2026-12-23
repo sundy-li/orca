@@ -326,10 +326,12 @@ export function formatBotGroupAudience(
   if (ids.length === 1) {
     // A remote member is named by its key, so it is found among the room's members, not this
     // computer's bots.
-    return (
+    const name =
       roomNamed(group, bots).find((bot) => bot.id === ids[0])?.name ??
       t('bots.groups.unavailableBot', 'Unavailable bot')
-    )
+    return !audience.addressed && group.replyMode.kind === 'bot' && group.replyMode.leader
+      ? `${t('bots.groups.leader', 'Group leader')} · ${name}`
+      : name
   }
   return ids.length === roomMemberIds(group).length
     ? t('bots.groups.allBotsCount', 'All bots · {{count}}', { count: ids.length })

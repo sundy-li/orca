@@ -2,7 +2,7 @@ import { botErrorText } from './bot-presentation'
 import { callBotGroupRpc } from '@/lib/bot-group-rpc'
 import { useTranslate } from '@/i18n/use-translate'
 import { useState } from 'react'
-import { AtSign, ChevronDown, Users } from 'lucide-react'
+import { AtSign, ChevronDown, Crown, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import {
@@ -20,7 +20,7 @@ import { toast } from 'sonner'
 import { BotAvatar } from './BotAvatar'
 
 function replyModeValue(mode: BotGroupReplyMode): string {
-  return mode.kind === 'bot' ? `bot:${mode.botId}` : mode.kind
+  return mode.kind === 'bot' ? `${mode.leader ? 'leader' : 'bot'}:${mode.botId}` : mode.kind
 }
 
 export function BotGroupReplyPicker({
@@ -125,7 +125,39 @@ export function BotGroupReplyPicker({
               </span>
             </DropdownMenuRadioItem>
           ))}
+          {bots.length ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>{t('bots.groups.leader', 'Group leader')}</DropdownMenuLabel>
+            </>
+          ) : null}
+          {bots.map((bot) => (
+            <DropdownMenuRadioItem
+              key={`leader:${bot.id}`}
+              value={`leader:${bot.id}`}
+              textValue={bot.name}
+              indicator="check"
+              disabled={bot.paused}
+              aria-label={t('bots.groups.leaderFor', 'Group leader: {{name}}', {
+                name: bot.name
+              })}
+              onSelect={() => void choose({ kind: 'bot', botId: bot.id, leader: true })}
+            >
+              <Crown className="size-5 p-0.5 text-muted-foreground" />
+              <span className="truncate" title={bot.name}>
+                {bot.name}
+              </span>
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
+        {bots.length ? (
+          <p className="px-2 py-1.5 text-xs text-muted-foreground">
+            {t(
+              'bots.groups.leaderHint',
+              'The leader coordinates tasks and summarizes replies. @mentions still go directly to members.'
+            )}
+          </p>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

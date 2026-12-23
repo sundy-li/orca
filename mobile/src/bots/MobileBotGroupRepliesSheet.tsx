@@ -1,4 +1,4 @@
-import { AtSign, Users } from 'lucide-react-native'
+import { AtSign, Crown, Users } from 'lucide-react-native'
 import { botFailureMessage } from './bot-failure-message'
 import { MobileBotAvatar } from './MobileBotAvatar'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
@@ -32,7 +32,8 @@ export function MobileBotGroupRepliesSheet({
   onClose: () => void
 }) {
   const t = useMobileTranslation()
-  const defaultId = group.replyMode.kind === 'bot' ? group.replyMode.botId : null
+  const mode = group.replyMode
+  const members = bots.filter((bot) => group.members.some((member) => member.botId === bot.id))
   const choose = async (replyMode: BotGroup['replyMode']) => {
     try {
       const result = groupUpdate.interpret(
@@ -52,27 +53,39 @@ export function MobileBotGroupRepliesSheet({
     <ActionSheetModal
       visible={visible}
       title={t('bots.groups.whoAnswers', 'Who answers your messages')}
+      message={t(
+        'bots.groups.leaderHint',
+        'The leader coordinates tasks and summarizes replies. @mentions still go directly to members.'
+      )}
       actions={[
-        ...bots
-          .filter((bot) => group.members.some((member) => member.botId === bot.id))
-          .map((bot) => ({
-            label: bot.name,
-            renderIcon: () => <MobileBotAvatar avatar={mobileBotAvatarSource(bot)} size={20} />,
-            checked: defaultId === bot.id,
-            onPress: () => void choose({ kind: 'bot', botId: bot.id }),
-            skipAutoClose: true
-          })),
+        ...members.map((bot) => ({
+          id: `bot:${bot.id}`,
+          label: bot.name,
+          renderIcon: () => <MobileBotAvatar avatar={mobileBotAvatarSource(bot)} size={20} />,
+          checked: mode.kind === 'bot' && !mode.leader && mode.botId === bot.id,
+          onPress: () => void choose({ kind: 'bot', botId: bot.id }),
+          skipAutoClose: true
+        })),
+        ...members.map((bot) => ({
+          id: `leader:${bot.id}`,
+          label: `${t('bots.groups.leader', 'Group leader')} · ${bot.name}`,
+          icon: Crown,
+          disabled: bot.paused,
+          checked: mode.kind === 'bot' && mode.leader === true && mode.botId === bot.id,
+          onPress: () => void choose({ kind: 'bot', botId: bot.id, leader: true }),
+          skipAutoClose: true
+        })),
         {
           label: t('bots.groups.allBots', 'All bots'),
           icon: Users,
-          checked: group.replyMode.kind === 'all',
+          checked: mode.kind === 'all',
           onPress: () => void choose({ kind: 'all' }),
           skipAutoClose: true
         },
         {
           label: t('bots.groups.onlyWhenMentioned', 'Only when mentioned'),
           icon: AtSign,
-          checked: group.replyMode.kind === 'mentions',
+          checked: mode.kind === 'mentions',
           onPress: () => void choose({ kind: 'mentions' }),
           skipAutoClose: true
         }

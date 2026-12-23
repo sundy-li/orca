@@ -7489,6 +7489,8 @@
       "composerPlaceholder": "给群组发消息，@ 提及 bot",
       "repliesValue": "回复：{{value0}}",
       "whoAnswers": "谁来回复你的消息",
+      "leader": "群主",
+      "leaderHint": "群主负责分工和汇总。@ 指定成员时，消息仍直接发给对方。",
       "peerAsked": "{{from}} 向 {{to}} 提问",
       "peerTold": "{{from}} 通知了 {{to}}",
       "peerFollowedUp": "{{bot}} 跟进了",

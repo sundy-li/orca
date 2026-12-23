@@ -18,7 +18,12 @@ export const StoredBotFailureSchema = lazyZodSchema(() =>
 
 export const BotGroupReplyMode = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('bot'), botId: z.string().min(1) }),
+    z.object({
+      kind: z.literal('bot'),
+      botId: z.string().min(1),
+      /** The default replier also coordinates the room: it delegates, then sums up the replies. */
+      leader: z.literal(true).optional()
+    }),
     z.object({ kind: z.literal('all') }),
     z.object({ kind: z.literal('mentions') })
   ])
