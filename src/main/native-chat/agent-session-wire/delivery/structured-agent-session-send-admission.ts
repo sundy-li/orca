@@ -56,6 +56,7 @@ export type StructuredSendAdmissionParams = {
   userSend?: true
   personsMessage?: true
   continuation?: true
+  groupOrder?: () => 'leader' | 'peer' | undefined
   usageLimitContinuationOfTurnItemId?: string
   failedTurnContinuationOfTurnItemId?: string
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
@@ -72,6 +73,7 @@ export type StructuredSendHostParams = Pick<
   | 'expectedEpoch'
   | 'admitting'
   | 'failedTurnContinuationOfTurnItemId'
+  | 'groupOrder'
 >
 
 type SendContext = Pick<
@@ -230,6 +232,7 @@ export async function admitStructuredAgentSessionSend(
           ...(targetSelection ? { targetSelection } : {})
         },
         fromPerson,
+        groupOrder: params.userSend ? undefined : params.groupOrder?.(),
         fromAgent: !fromPerson && params.body.from !== undefined,
         deliveryMode,
         ...(params.steerIntoTurnItemId ? { steerIntoTurnItemId: params.steerIntoTurnItemId } : {}),

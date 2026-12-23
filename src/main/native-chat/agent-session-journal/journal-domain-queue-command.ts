@@ -9,10 +9,7 @@ import type {
 } from '../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { agentSessionSendBodyFingerprint } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { claimAgentSessionAttachmentsInTransaction } from '../agent-session-attachments/agent-session-attachment-claims'
-import {
-  journalDomainEditLeaseDeadline,
-  retireJournalDomainEditHolds
-} from './journal-domain-edit-leases'
+import { retireJournalDomainQueueHolds as retireHolds } from './journal-domain-edit-leases'
 import {
   holdJournalDomainQueueRow,
   insertJournalDomainQueueRow,
@@ -23,13 +20,13 @@ import {
 } from './journal-domain-queue-rows'
 import { appendJournalSqlEvent } from './journal-sql-event-tail'
 import type { JournalSqlQueueWrite } from './journal-sql-queued-messages'
+import { placeGroupLeader } from './journal-group-dispatch-order'
 import { queuedMessageMovePlan } from './queued-messages/queued-message-move'
 import {
   isUnsettledQueuedMessage,
   type QueuedMessageRow
 } from './queued-messages/queued-message-table'
 import { queuedMessageUpdateDecision } from './queued-messages/queued-message-update'
-import { invalidateJournalDomainQueue } from './journal-domain-queue-revision'
 import { extendDraftMailHold } from './journal-domain-queue-pauses'
 import { STOP_WITHDRAWAL } from './journal-domain-control-command'
 import {
@@ -146,7 +143,13 @@ export function applyJournalDomainQueueCommand(
         ...(input.targetSelection ? { targetSelection: input.targetSelection } : {}),
         ...(input.steerIntoTurnItemId ? { steerIntoTurnItemId: input.steerIntoTurnItemId } : {}),
         ...(input.deliveryMode !== undefined ? { deliveryMode: input.deliveryMode } : {}),
-        ...(input.unattended !== undefined ? { unattended: input.unattended } : {})
+        ...(input.unattended !== undefined ? { unattended: input.unattended } : {}),
+        ...(input.groupOrder === 'peer' ? { groupPeer: true as const } : {})
+      }
+      if (input.groupOrder === 'leader') {
+        const plan = placeGroupLeader(db, target, card, savedAt)
+        card.position = plan.position
+        placements = plan.placements
       }
       extendDraftMailHold(db, target, card, cursor.sequence + 1)
       changes = [{ prior: null, card }]
@@ -291,20 +294,6 @@ export function applyJournalDomainQueueCommand(
   })
   commit.cursor = { epoch: target.epoch, sequence }
   return commit
-}
-
-function retireHolds(
-  db: Database.Database,
-  target: Target,
-  messageIds: readonly string[],
-  commit: JournalDomainQueueCommit,
-  now: number
-): void {
-  if (retireJournalDomainEditHolds(db, target, messageIds)) {
-    invalidateJournalDomainQueue(db, target)
-    commit.inputChanged = true
-    commit.editDeadline = journalDomainEditLeaseDeadline(db, target, now)
-  }
 }
 
 /** Each addressed card at most once, in the caller's order. */

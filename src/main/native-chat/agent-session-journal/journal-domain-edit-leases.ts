@@ -7,6 +7,7 @@ import {
   QUEUED_MESSAGE_EDIT_LEASE_MS,
   type EditLeaseKey
 } from './queued-messages/queued-message-edit-leases'
+import { invalidateJournalDomainQueue } from './journal-domain-queue-revision'
 
 type Target = { sessionId: string; epoch: string }
 export type JournalDomainEditLeaseOperation =
@@ -244,4 +245,19 @@ export function applyJournalDomainEditLease(
       break
   }
   return { result, changed, nextDeadline: journalDomainEditLeaseDeadline(db, target, now) }
+}
+
+/** Retires the addressed cards' edit holds, marking the queue command's commit changed. */
+export function retireJournalDomainQueueHolds(
+  db: Database.Database,
+  target: Target,
+  messageIds: readonly string[],
+  commit: { inputChanged: boolean; editDeadline?: number | null },
+  now: number
+): void {
+  if (retireJournalDomainEditHolds(db, target, messageIds)) {
+    invalidateJournalDomainQueue(db, target)
+    commit.inputChanged = true
+    commit.editDeadline = journalDomainEditLeaseDeadline(db, target, now)
+  }
 }

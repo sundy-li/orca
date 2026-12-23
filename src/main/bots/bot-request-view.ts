@@ -7,7 +7,7 @@ import { slackThreadPostCommand } from '../../shared/bots/bot-item-report-hint'
 import type { BotRequestConversation, BotWakingPlace } from './bot-request-asker'
 import type { AutomationTriggeredBy, BotRequestAsker } from '../../shared/bots/bot-acts-for'
 import type { BotRequestPurpose } from './bot-request-policy'
-import type { BotGroupPeerScope } from '../../shared/bots/bot-group-schema'
+import { coordinationOf, type LedPeerScope } from '../../shared/bots/bot-group-leader'
 import { clipAtWord } from '../../shared/text/surrogate-safe-text-slice'
 import {
   pairedSenderName,
@@ -24,7 +24,7 @@ import {
 
 /** What Orca keeps beside the mail: never written from the sender's own fields. */
 export type BotRequestRecord = BotRequestCommandOrigin & {
-  group?: BotGroupPeerScope
+  group?: LedPeerScope
   /** The uid of the item `send --item` named: an ask about it stops waiting once it is closed or gone. */
   item?: string
   fromBotId: string | null
@@ -212,7 +212,7 @@ export function botRequestView(
     record.purpose === 'handoff'
       ? 'handoff: the job is yours now'
       : 'question: answer it; the job stays theirs'
-  const base = { ...origin, kind }
+  const base = { ...origin, kind, ...coordinationOf(record) }
   if (!offersReplyHint(from, record.purpose)) {
     return base
   }

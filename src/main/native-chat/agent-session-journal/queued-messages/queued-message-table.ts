@@ -63,4 +63,6 @@ export type QueuedMessageRow = {
   deliveryMode?: 'queue' | 'steer'
   /** Absent only on rows admitted before the single-list format. */
   unattended?: boolean
+  /** Only these waiting cards can yield their place to a group leader. */
+  groupPeer?: true
 }

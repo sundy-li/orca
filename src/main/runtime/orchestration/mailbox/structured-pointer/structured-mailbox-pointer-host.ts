@@ -284,12 +284,12 @@ export function createStructuredMailboxPointerHost(
             delivery: 'queue',
             operationId: input.operationId,
             expectedRuntimeFence: input.expectedRuntimeFence,
+            groupOrder: () => owner?.groupOrder?.(input),
             beforeRun: () => {
-              const running =
+              const block =
                 host.agentRunning(input.sessionId) && !host.reads.agentStarting(input.sessionId)
-              const block = running
-                ? null
-                : mailStartBlock(host, input.sessionId, input.mailboxHandle)
+                  ? null
+                  : mailStartBlock(host, input.sessionId, input.mailboxHandle)
               if (block) {
                 throw new StructuredMailNoRunningAgentError(block === 'launchFolderMissing')
               }

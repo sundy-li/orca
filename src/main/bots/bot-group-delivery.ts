@@ -22,6 +22,7 @@ import type { BotGroupRuntime } from './bot-group-runtime'
 import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { assertTurnActive, recordTurnError } from './bot-group-stopped-turn'
+import { groupDispatchOrder } from './bot-group-dispatch-order'
 import { botGroupLeaderPeers, botGroupTurnBody } from './bot-group-turn-body'
 import { botSessionCliCommand } from './bot-session-cli-command'
 import { botGroupRoomTitle } from './bot-group-member-chat-names'
@@ -195,6 +196,8 @@ export async function deliverTurn(
         ...(!run && !message.command && isBotGroupPersonPost(message)
           ? { personsMessage: true }
           : {}),
+        groupOrder: () =>
+          groupDispatchOrder(groups.store.get(message.groupId), message, turn.botId),
         beforeRun,
         admitting: beforeRun,
         ...botRunAdmission(run, beforeRun, turn.sessionId, turn.operationId, body)

@@ -47,6 +47,7 @@ export type StructuredSessionTurn = {
   admitting?: () => void
   /** Called once the host admitted it, queued or sent, before waiting for the agent to take it. */
   admitted?: () => void
+  groupOrder?: () => 'leader' | 'peer' | undefined
   /** A person's text relayed by the host, so recovery keeps it as theirs. */
   personsMessage?: true
 }
@@ -172,6 +173,7 @@ async function sendStructuredSessionTurn(
       ...(turn.admitting ? { admitting: turn.admitting } : {}),
       ...(turn.admitted ? { admitted: turn.admitted } : {}),
       ...(turn.expectedEpoch !== undefined ? { expectedEpoch: turn.expectedEpoch } : {}),
+      ...(turn.groupOrder ? { groupOrder: turn.groupOrder } : {}),
       ...(turn.personsMessage ? { personsMessage: turn.personsMessage } : {})
     }
   )

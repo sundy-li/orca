@@ -8,6 +8,7 @@ export type JournalContinuationLaunch = { runtimeFence: number; launchFence: num
 export type JournalSendAdmission = {
   input: JournalSubmissionInput
   fromPerson: boolean
+  groupOrder?: 'leader' | 'peer'
   fromAgent: boolean
   steerIntoTurnItemId?: string
   deliveryMode: 'queue' | 'steer'

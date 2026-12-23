@@ -54,6 +54,7 @@ import {
   reserveGroupMailTurn,
   type GroupPeerScope
 } from './bot-group-peer-requests'
+import { groupMailOrder } from './bot-group-dispatch-order'
 import { groupAnswerTurn, saveGroupPeerAnswer } from './bot-group-peer-answer'
 import { noteGroupTurnMailed } from './bot-group-mention-handoffs'
 import { botGroupRoomChat } from './bot-group-automation-run'
@@ -111,6 +112,10 @@ export function botGroupRoomOfSession(runtime: OrcaRuntimeService, sessionId: st
 export function botMailOwner(runtime: OrcaRuntimeService): StructuredMailOwner {
   return {
     mailHeld: (id, mailbox) => groupMailHeld(runtime, id, mailbox),
+    groupOrder: ({ sessionId, operationId }) =>
+      isBotGroupMemberSession(sessionId)
+        ? groupMailOrder(runtimeBotGroups(runtime), sessionId, operationId)
+        : undefined,
     beforeSend: (input) =>
       isBotGroupMemberSession(input.sessionId) && runtimeBotGroups(runtime).reserveMailTurn(input),
     narrowBatch: (sessionId, messages, mailbox) => {

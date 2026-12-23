@@ -2,6 +2,7 @@
 
 import { isBotGroupMemberSession } from '../../../../../../shared/bots/bot-group'
 import { loadGroupMember } from '../../../../../bots/bot-group-runtime-registry'
+import { groupRequestDispatch } from '../../../../../bots/bot-group-dispatch-order'
 import { randomUUID } from 'node:crypto'
 import { runtimeBotChats } from '../../../../../bots/bot-chat-session'
 import {
@@ -157,18 +158,9 @@ async function admitBotRequestMail(
   }
   // Kept by uid: an item's number reads as a different item on a paired computer.
   const item = params.item ? await resolveItem(runtime.botItems.store(), params.item) : null
+  const dispatch = groupScope && groupRequestDispatch(groupScope)
   const record: BotRequestRecord = {
-    ...(groupScope
-      ? {
-          group: {
-            id: groupScope.group.id,
-            rootRequestId: groupScope.rootRequestId,
-            rootSequence: groupScope.rootSequence,
-            sourceSessionId: groupScope.source.sessionId,
-            targetSessionId: groupScope.target.sessionId
-          }
-        }
-      : {}),
+    ...(dispatch ? { group: dispatch.group } : {}),
     ...(item ? { item: item.uid } : {}),
     ...botRequestSender(acting, args),
     ...(acting.worker ? { fromWorker: true } : {}),
@@ -255,7 +247,7 @@ async function admitBotRequestMail(
       subject: params.subject,
       body: params.body,
       type: purpose,
-      priority: params.priority,
+      priority: dispatch?.priority ?? params.priority,
       threadId: params.threadId,
       payload,
       orcaAuthored: 'bot-request' as const,

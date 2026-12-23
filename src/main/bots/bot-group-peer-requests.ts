@@ -14,6 +14,7 @@ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import { requireStructuredHost } from './bot-chat-session'
 import type { BotGroupRuntime } from './bot-group-runtime'
 import type { BotActingTurn } from './bot-request-asker'
+import { groupLeaderId } from '../../shared/bots/bot-group-leader'
 import {
   mailAnswererSession,
   mailRoot,
@@ -137,12 +138,21 @@ export function narrowGroupMailBatch<
       ended.push(mail.id)
     }
   }
+  const leader = groupLeaderId(found.group)
+  const leaderSession =
+    leader && found.group.members.find((member) => member.botId === leader)?.sessionId
+  const priority = (root: BotGroupPeerScope) =>
+    leaderSession === root.sourceSessionId && !ownRequestMail(root, found.member) ? 1 : 0
   const earliest = live.toSorted(
-    (left, right) => left.root.rootSequence - right.root.rootSequence
+    (left, right) =>
+      priority(right.root) - priority(left.root) || left.root.rootSequence - right.root.rootSequence
   )[0]
   return {
     messages: live.flatMap(({ mail, root }) =>
-      root.rootRequestId === earliest?.root.rootRequestId ? [mail] : []
+      root.rootRequestId === earliest?.root.rootRequestId &&
+      priority(root) === priority(earliest.root)
+        ? [mail]
+        : []
     ),
     ended
   }

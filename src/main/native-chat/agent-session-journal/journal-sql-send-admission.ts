@@ -251,6 +251,7 @@ export function applyJournalSqlSendAdmission(
           deliveryMode: operation.deliveryMode,
           steerIntoTurnItemId: operation.steerIntoTurnItemId,
           unattended: !operation.fromPerson,
+          groupOrder: operation.groupOrder,
           ...(input.origin === 'client' ? { requireAttachments: true as const } : {})
         }
       },

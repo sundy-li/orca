@@ -62,6 +62,7 @@ export type JournalSqlQueueWrite =
         steerIntoTurnItemId?: string
         deliveryMode?: 'queue' | 'steer'
         unattended?: boolean
+        groupOrder?: 'leader' | 'peer'
       }
     }
   | { kind: 'queue-update'; input: QueuedMessageUpdate }
