@@ -32,7 +32,9 @@ export function useBotSidebarList(
   botWorkspaceId: string | null,
   activeWorkspaceId: string | null,
   tabScoped: boolean,
-  foldersEnabled: boolean
+  foldersEnabled: boolean,
+  /** A search finds grouped bots too, whatever Show grouped bots says. */
+  searching = false
 ) {
   // Compute home & worker statuses once and share across sorting and folded preview.
   const ownershipIndex = useWindowOwnershipIndex()
@@ -108,7 +110,7 @@ export function useBotSidebarList(
     asleepIds,
     sortSignals,
     poppedOutEntryKeys,
-    { ignoreFilters: tabScoped }
+    { ignoreFilters: tabScoped, showGroupedBots: searching }
   )
   const [preview, setPreview] = useOptimistic<{
     ids: readonly string[]

@@ -1,5 +1,13 @@
 import React from 'react'
-import { FunnelX, GitBranch, Moon, Pause, SquareArrowOutUpRight, Users } from 'lucide-react'
+import {
+  FunnelX,
+  GitBranch,
+  Moon,
+  Pause,
+  SquareArrowOutUpRight,
+  Users,
+  UsersRound
+} from 'lucide-react'
 import { canHidePoppedOut } from '@/lib/workspace/ownership/window-ownership-client'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { FilterToggleRow } from '@/components/sidebar/worktree-list/controls/FilterToggleRow'
@@ -97,6 +105,8 @@ export function BotSidebarOptionsMenu({
     }) + Number(hostFiltered)
   // Only while team sharing is offered and something is shared with this account (or on to undo).
   const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
+  const showGroupedToggle =
+    view.showGroupedBots === true || entries.some((entry) => entry.kind === 'group')
   const title = t('bots.options.title', 'Bot options')
   const choices = BOT_SIDEBAR_SORT_CHOICES.map(({ id }) => ({
     id,
@@ -147,6 +157,14 @@ export function BotSidebarOptionsMenu({
         checked={view.hidePausedBots}
         onChange={(hidePausedBots) => setView({ hidePausedBots })}
       />
+      {showGroupedToggle ? (
+        <FilterToggleRow
+          icon={<UsersRound className="size-3.5" />}
+          label={t('bots.options.showGrouped', 'Show grouped bots')}
+          checked={view.showGroupedBots === true}
+          onChange={(showGroupedBots) => setView({ showGroupedBots })}
+        />
+      ) : null}
       <FilterToggleRow
         icon={<GitBranch className="size-3.5" />}
         label={t('bots.options.hideSleepingWorkers', 'Hide sleeping workers')}
@@ -182,6 +200,7 @@ export function BotSidebarOptionsMenu({
                 hidePausedBots: false,
                 hideSleepingBots: false,
                 hideSleepingWorkers: false,
+                showGroupedBots: false,
                 ...(showHidePoppedOut ? { hidePoppedOutBots: false } : {}),
                 ...(showHideShared ? { hideSharedBots: false } : {})
               })

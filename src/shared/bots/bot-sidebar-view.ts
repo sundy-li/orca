@@ -1,3 +1,4 @@
+import { LOCAL_EXECUTION_HOST_ID, toRuntimeExecutionHostId } from '../execution-host/execution-host'
 import type { WorkspaceViewChoice } from '../workspace-view/workspace-view-options'
 import { botPreviewSignalPriority, type BotPreviewSignal } from './bot-collapsed-preview'
 
@@ -25,6 +26,8 @@ export type BotSidebarView = {
   hideSharedBots: boolean
   /** Bots and bot groups owned by another window drop off. */
   hidePoppedOutBots: boolean
+  /** Bots that belong to a group list too; off by default, so a group's room stands for them. */
+  showGroupedBots?: boolean
   /** A bot's worker lines with nothing running drop off, as the projects' Hide sleeping. */
   hideSleepingWorkers: boolean
 }
@@ -35,6 +38,7 @@ export const DEFAULT_BOT_SIDEBAR_VIEW: BotSidebarView = {
   hideSleepingBots: false,
   hideSharedBots: false,
   hidePoppedOutBots: false,
+  showGroupedBots: false,
   hideSleepingWorkers: false
 }
 
@@ -49,6 +53,7 @@ export function normalizeBotSidebarView(value: unknown): BotSidebarView {
     hideSleepingBots: saved.hideSleepingBots === true,
     hideSharedBots: saved.hideSharedBots === true,
     hidePoppedOutBots: saved.hidePoppedOutBots === true,
+    showGroupedBots: saved.showGroupedBots === true,
     hideSleepingWorkers: saved.hideSleepingWorkers === true
   }
 }
@@ -60,7 +65,44 @@ export function countActiveBotSidebarFilters(view: BotSidebarView): number {
     Number(view.hideSleepingBots) +
     Number(view.hideSharedBots) +
     Number(view.hidePoppedOutBots) +
+    Number(view.showGroupedBots === true) +
     Number(view.hideSleepingWorkers)
+  )
+}
+
+type SidebarRoom = {
+  hostId: string
+  members: readonly { botId: string }[]
+  remoteMembers?: readonly { environmentId: string; botId: string }[]
+}
+
+/** `hostId/botId` of every bot some group holds, as the sidebar keys its rows. */
+export function groupedBotKeys(groups: readonly SidebarRoom[]): Set<string> {
+  const keys = new Set<string>()
+  for (const group of groups) {
+    for (const member of group.members) {
+      keys.add(`${group.hostId}/${member.botId}`)
+    }
+    // Remote environment ids are relative to the computer hosting the room.
+    if (group.hostId === LOCAL_EXECUTION_HOST_ID) {
+      for (const member of group.remoteMembers ?? []) {
+        keys.add(`${toRuntimeExecutionHostId(member.environmentId)}/${member.botId}`)
+      }
+    }
+  }
+  return keys
+}
+
+/** Unless Show grouped bots is on, bots that belong to a group leave the list; groups stay. */
+export function withoutGroupedBots<
+  E extends { kind: 'group' } | { kind: 'bot'; bot: { hostId: string; id: string } }
+>(entries: readonly E[], groups: readonly SidebarRoom[], view: BotSidebarView): readonly E[] {
+  if (view.showGroupedBots || groups.length === 0) {
+    return entries
+  }
+  const grouped = groupedBotKeys(groups)
+  return entries.filter(
+    (entry) => entry.kind !== 'bot' || !grouped.has(`${entry.bot.hostId}/${entry.bot.id}`)
   )
 }
 

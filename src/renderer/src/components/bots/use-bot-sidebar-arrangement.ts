@@ -43,6 +43,7 @@ import {
 import { botGroupStatus } from '../../../../shared/bots/bot-group-status'
 import {
   arrangeBotSidebarEntries,
+  withoutGroupedBots,
   withoutPoppedOutBots,
   withoutSharedBots
 } from '../../../../shared/bots/bot-sidebar-view'
@@ -154,7 +155,7 @@ export function useBotSidebarArrangement(
   asleepIds: ReadonlySet<string>,
   sortSignals: ReadonlyMap<string, BotPreviewSignal>,
   poppedOutIds?: ReadonlySet<string>,
-  options?: { readonly ignoreFilters?: boolean }
+  options?: { readonly ignoreFilters?: boolean; readonly showGroupedBots?: boolean }
 ): Entry[] {
   const ignoreFilters = options?.ignoreFilters === true
   const view = useAppStoreKey('botSidebarView')
@@ -169,7 +170,8 @@ export function useBotSidebarArrangement(
         ...view,
         hideSleepingBots: false,
         hideSharedBots: false,
-        hidePoppedOutBots: false
+        hidePoppedOutBots: false,
+        showGroupedBots: true
       }
     : view
   const effectiveVisibleHostIds = ignoreFilters ? null : visibleHostIds
@@ -191,6 +193,7 @@ export function useBotSidebarArrangement(
     () => entries.flatMap((entry) => (entry.kind === 'group' ? [entry] : [])),
     [entries]
   )
+  const rooms = useMemo(() => groups.map(({ group }) => group), [groups])
   const [selectRoomStatuses] = useState(createRoomStatusesSelector)
   const roomStatuses = useAppStore(
     useShallow((s) =>
@@ -204,7 +207,11 @@ export function useBotSidebarArrangement(
     withoutPoppedOutBots(
       withoutSharedBots(
         filterBotSidebarEntriesByHost(
-          entries.map((entry, index) => ({ ...entry, index })),
+          withoutGroupedBots(
+            entries.map((entry, index) => ({ ...entry, index })),
+            rooms,
+            options?.showGroupedBots ? { ...effectiveView, showGroupedBots: true } : effectiveView
+          ),
           effectiveVisibleHostIds,
           isShared
         ),

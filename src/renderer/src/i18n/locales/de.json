@@ -134,7 +134,7 @@
       "fullPageView": "Diese Seite hat keine Zeile in der Seitenleiste",
       "archived": "Archivierte Arbeitsbereiche werden in der Seitenleiste nicht aufgeführt",
       "botsOff": "Die Seitenleiste zeigt keine Bots an, daher fehlt auch dieser Bot in der Liste",
-      "botHidden": "Dieser Bot ist pausiert und durch die Bot-Optionen ausgeblendet",
+      "hiddenByOptions": "Dieser Bot ist durch die Bot-Optionen ausgeblendet",
       "renameBotPage": "Die Seite eines Bots oder einer Gruppe ist kein Worktree. Zum Umbenennen „Umbenennen“ im Menü der Zeile verwenden.",
       "renameUnlisted": "Dieser Arbeitsbereich wird gerade nicht in der Seitenleiste aufgeführt und kann dort daher nicht umbenannt werden."
     },

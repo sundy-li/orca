@@ -23,7 +23,11 @@ const group = (id: string, createdAt: number): BotGroup => ({
 
 it("ranks groups in Agent Activity by their home's unread and their room's turns", () => {
   useAppStore.setState({
-    botSidebarView: { ...useAppStore.getState().botSidebarView, sortBy: 'smart' }
+    botSidebarView: {
+      ...useAppStore.getState().botSidebarView,
+      sortBy: 'smart',
+      showGroupedBots: true
+    }
   })
   // Saved and recency order is the reverse of the expected rank.
   const entries = [

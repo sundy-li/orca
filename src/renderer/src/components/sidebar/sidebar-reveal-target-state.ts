@@ -24,6 +24,7 @@ import { readBotHostIds, readBots, subscribeToBotChanges } from '@/lib/bot-catal
 import { isBotHostDown } from '@/lib/bot-host-views'
 import { readBotGroups, subscribeToBotGroupChanges } from '@/lib/bot-group-catalog-snapshot'
 import { withKeptBotHomes } from '@/lib/bot-host-kept-homes'
+import { groupedBotKeys } from '../../../../shared/bots/bot-sidebar-view'
 import { selectBotsListed, selectProjectsListed } from './sidebar-section-visibility'
 import { getHostKeyedBotSidebarEntries } from '@/components/bots/bot-sidebar-entry-keys'
 import { getKnownSidebarWorktreeById } from '@/components/sidebar/worktree-list/navigation/folder-reveal'
@@ -59,6 +60,7 @@ type OwnerEntry = {
   home: FolderWorkspace
   botId?: string
   paused: boolean
+  grouped: boolean
   hostId: ExecutionHostId
 }
 
@@ -85,6 +87,7 @@ function ownerEntries(
   if (lastEntries && sameInputs(lastEntries.inputs, inputs)) {
     return lastEntries.entries
   }
+  const grouped = groupedBotKeys(groups)
   const entries =
     bots.length === 0 && groups.length === 0
       ? []
@@ -98,6 +101,7 @@ function ownerEntries(
           home: entry.home,
           ...(entry.kind === 'bot' ? { botId: entry.bot.id } : {}),
           paused: entry.kind === 'bot' && entry.bot.paused,
+          grouped: entry.kind === 'bot' && grouped.has(entry.id),
           hostId: entry.kind === 'bot' ? entry.bot.hostId : entry.group.hostId
         }))
   lastEntries = { inputs, entries }
@@ -158,6 +162,7 @@ function ownerInputs(
   const hidePausedBots = state.botSidebarView?.hidePausedBots === true
   const hideShared = state.botSidebarView?.hideSharedBots === true
   const hidePoppedOut = state.botSidebarView?.hidePoppedOutBots === true && canHidePoppedOut()
+  const hideGrouped = state.botSidebarView?.showGroupedBots !== true
   const visibleHostIds = state.botsVisibleHostIds ?? null
   const owners: SidebarRevealOwner[] = entries.map((entry) => ({
     kind: entry.kind,
@@ -165,6 +170,7 @@ function ownerInputs(
     home: entry.home,
     hidden:
       (hidePausedBots && entry.paused) ||
+      (hideGrouped && entry.grouped) ||
       (hideShared && entry.kind === 'bot' && isSharedBotHost(entry.hostId)) ||
       (hidePoppedOut &&
         getWorkspaceMarkerWindowKey(folderWorkspaceKey(entry.home.id), entry.hostId) !== null) ||

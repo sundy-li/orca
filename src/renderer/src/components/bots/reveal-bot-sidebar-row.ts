@@ -18,6 +18,8 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 type RevealableEntry = {
   kind: 'bot' | 'group'
   paused: boolean
+  /** A bot some group holds, which Show grouped bots off leaves out. */
+  grouped?: boolean
   hostId: ExecutionHostId
   homeWorkspaceKey?: string
 }
@@ -148,6 +150,7 @@ export function canRevealBotSidebarEntry(entry: RevealableEntry): boolean {
     (state.sidebarBody ?? 'workspaces') !== 'agents' &&
     selectBotsListed(state) &&
     !(entry.kind === 'bot' && entry.paused && state.botSidebarView.hidePausedBots) &&
+    !(entry.grouped && !state.botSidebarView.showGroupedBots) &&
     !(
       entry.kind === 'bot' &&
       state.botSidebarView.hideSharedBots &&

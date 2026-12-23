@@ -7,6 +7,7 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { groupedBotKeys } from '../../../../shared/bots/bot-sidebar-view'
 
 // Cmd+K asks the opened destination's composer for focus outright; the sidebar reveal waits on that focus.
 
@@ -26,6 +27,7 @@ export function requestOpenedChatFocus(tabId: string | null): void {
 export function readListedBot(bot: Pick<Bot, 'hostId' | 'id'>): {
   kind: 'bot'
   paused: boolean
+  grouped: boolean
   hostId: ExecutionHostId
   homeWorkspaceKey: string
 } | null {
@@ -34,6 +36,7 @@ export function readListedBot(bot: Pick<Bot, 'hostId' | 'id'>): {
     ? {
         kind: 'bot',
         paused: live.paused,
+        grouped: groupedBotKeys(readBotGroups()).has(`${bot.hostId}/${bot.id}`),
         hostId: bot.hostId,
         homeWorkspaceKey: folderWorkspaceKey(live.folderWorkspaceId)
       }

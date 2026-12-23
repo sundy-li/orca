@@ -1,7 +1,4 @@
-import {
-  arrangeBotSidebarEntries,
-  DEFAULT_BOT_SIDEBAR_VIEW
-} from '../../../src/shared/bots/bot-sidebar-view'
+import * as sidebarView from '../../../src/shared/bots/bot-sidebar-view'
 import { groupedBy } from '../../../src/shared/collections/grouped-by'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -195,13 +192,18 @@ export function buildHostBotSections(inputs: HostBotSectionInputs): HostBotSecti
   }
   // The paired computer's Bot options order and filter every computer's bots: Manual keeps this
   // computer's, then each server's, in their saved orders. Show paused lifts its filter for a search.
-  const saved = local?.kind === 'listed' ? local.view : DEFAULT_BOT_SIDEBAR_VIEW
+  const saved = local?.kind === 'listed' ? local.view : sidebarView.DEFAULT_BOT_SIDEBAR_VIEW
   const view = searching && inputs.showPaused ? { ...saved, hidePausedBots: false } : saved
-  const arranged = arrangeBotSidebarEntries(
-    drawn.map((entry) => ({ ...entry.entry, drawn: entry })),
-    view,
-    ({ drawn: entry }) => entry.activity
-  ).map(({ drawn: entry }) => entry)
+  // A search finds grouped bots too, as pickers do.
+  const rooms = local?.kind === 'listed' && !searching ? (local.groups ?? []) : []
+  const entries = drawn.map((entry) => ({ ...entry.entry, drawn: entry }))
+  const arranged = sidebarView
+    .arrangeBotSidebarEntries(
+      sidebarView.withoutGroupedBots(entries, rooms, view),
+      view,
+      ({ drawn: entry }) => entry.activity
+    )
+    .map(({ drawn: entry }) => entry)
   // Matching paused bots the options hide are counted, as the desktop's search does.
   const pausedMatches =
     searching && view.hidePausedBots
