@@ -3,9 +3,9 @@ import type { BotGroupPeerScope } from './bot-group-schema'
 import { BotFailureError } from './bot-failure-copy'
 
 /** The member that coordinates the room, when its default replier is set as the group leader. */
-export function groupLeaderId(group: Pick<BotGroup, 'replyMode'>): string | undefined {
+export function groupLeaderId(group: Partial<Pick<BotGroup, 'replyMode'>>): string | undefined {
   const mode = group.replyMode
-  return mode.kind === 'bot' && mode.leader ? mode.botId : undefined
+  return mode?.kind === 'bot' && mode.leader ? mode.botId : undefined
 }
 
 /** A chosen default replier is one of this computer's members; a leader must also be active. */
