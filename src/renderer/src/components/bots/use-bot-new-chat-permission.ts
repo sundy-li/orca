@@ -11,6 +11,7 @@ import {
   type NewChatPermissionSettings
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import { chatAsksNoApprovals } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import { isCustomAcpAgentId } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -58,7 +59,8 @@ export function useBotHostPermissionSettings(
         ? {
             agentPermissionDefault: state.settings?.agentPermissionDefault,
             agentPermissionOverrides: state.settings?.agentPermissionOverrides,
-            nativeChatPermissionMode: state.settings?.nativeChatPermissionMode
+            nativeChatPermissionMode: state.settings?.nativeChatPermissionMode,
+            customAcpAgents: state.settings?.customAcpAgents
           }
         : null
     )
@@ -89,7 +91,10 @@ export function useBotDefaultPermission(
   const shouldRead =
     (options?.readWhenPinned || !bot.permissionMode) && !chatAsksNoApprovals(bot.agent)
   const hostPermission = useBotHostPermissionSettings(bot.hostId, shouldRead)
-  if (hostPermission.status !== 'ready') {
+  if (
+    hostPermission.status !== 'ready' ||
+    (isCustomAcpAgentId(bot.agent) && !hostPermission.settings?.customAcpAgents)
+  ) {
     return { status: 'unknown' }
   }
   const resolved = resolveNewChatPermissionForSettings(bot.agent, hostPermission.settings)

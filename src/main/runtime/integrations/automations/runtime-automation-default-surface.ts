@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
 import { applyAutomationLaunchSetupPatch } from '../../../../shared/automations/launch/automation-launch-setup'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
@@ -18,6 +19,9 @@ export async function defaultAutomationLaunchSetup(
 ): Promise<RuntimeAutomationCreateInput> {
   if (input.bot) {
     return input
+  }
+  if (isCustomAcpAgentId(input.agentId)) {
+    throw new Error('Custom ACP agents can only run bot automations.')
   }
   let setup: ReturnType<typeof applyAutomationLaunchSetupPatch>
   try {

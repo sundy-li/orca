@@ -1,3 +1,4 @@
+import { terminalChatAgent } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { useId } from 'react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -26,7 +27,8 @@ export function AutomationExtraAgentArgsField({
   onDraftChange
 }: AutomationExtraAgentArgsFieldProps): React.JSX.Element {
   const t = useTranslate()
-  const supported = supportsExtraAgentArgs(draft.agentId)
+  const agent = terminalChatAgent(draft.agentId)
+  const supported = agent !== null && supportsExtraAgentArgs(agent)
   const error = getDraftExtraAgentArgsError(draft)
   const needsFreshSession = supported && draftExtraAgentArgsNeedFreshSession(draft)
   const inputId = useId()
@@ -48,7 +50,7 @@ export function AutomationExtraAgentArgsField({
           disabled={disabled || !supported}
           aria-invalid={Boolean(error) || needsFreshSession}
           aria-describedby={messageId}
-          placeholder={getExtraAgentArgsPlaceholder(draft.agentId)}
+          placeholder={agent ? getExtraAgentArgsPlaceholder(agent) : undefined}
           onChange={(event) => {
             const value = event.target.value
             onDraftChange((current) => ({ ...current, extraAgentArgs: value }))

@@ -1,3 +1,9 @@
+import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import {
+  isCustomAcpAgentId,
+  type CustomAcpAgentId
+} from '../agent-launch/custom-acp/custom-acp-agent'
 // The agents a bot can run on; its own module so the record and share schemas both read it.
 import type { NativeChatAgent } from '../agent-launch/permissions/agent-chat-permission-support'
 
@@ -32,3 +38,9 @@ export const BOT_AGENTS = [
   'dsh',
   'qoder-cn'
 ] as const satisfies readonly Exclude<NativeChatAgent, (typeof BOT_HELD_BACK_AGENTS)[number]>[]
+
+export type BotAgent = (typeof BOT_AGENTS)[number] | CustomAcpAgentId
+
+export const BotAgentSchema = lazyZodSchema(() =>
+  z.union([z.enum(BOT_AGENTS), z.custom<CustomAcpAgentId>(isCustomAcpAgentId)])
+)

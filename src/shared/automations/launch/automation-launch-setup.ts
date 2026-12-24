@@ -15,7 +15,10 @@ import {
   hasExtraAgentArgs,
   parseExtraAgentArgs
 } from '../../agent-launch/startup/automation-extra-agent-args'
-import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
+import {
+  isCustomAcpAgentId,
+  type ChatAgentId
+} from '../../agent-launch/custom-acp/custom-acp-agent'
 import { retireAutomationChoiceSources } from './automation-launch-source-edits'
 
 export function hasModernAutomationLaunchSetup(setup: AutomationLaunchSetup): boolean {
@@ -24,13 +27,14 @@ export function hasModernAutomationLaunchSetup(setup: AutomationLaunchSetup): bo
 
 export function applyAutomationLaunchSetupPatch<
   T extends {
-    agentId?: TuiAgent
+    agentId?: ChatAgentId
+    bot?: Automation['bot']
     extraAgentArgs?: string
     launchSetupPatch?: AutomationLaunchSetupPatch
   }
 >(
   input: T,
-  current?: AutomationLaunchSetup & Pick<Automation, 'agentId'>
+  current?: AutomationLaunchSetup & Pick<Automation, 'agentId' | 'bot'>
 ): Omit<T, 'launchSetupPatch'> & AutomationLaunchSetup {
   const { launchSetupPatch, ...rest } = input
   if (input.extraAgentArgs !== undefined && typeof input.extraAgentArgs !== 'string') {
@@ -44,10 +48,26 @@ export function applyAutomationLaunchSetupPatch<
   if (!agent) {
     throw new Error('Choose an automation agent.')
   }
+  if (isCustomAcpAgentId(agent)) {
+    if (!(input.bot ?? (current && 'bot' in current && current.bot))) {
+      throw new Error('Custom ACP agents can only run bot automations.')
+    }
+    return {
+      ...rest,
+      surface: 'chat',
+      extraAgentArgs: undefined,
+      launchPreferences: undefined,
+      agentArgs: undefined
+    }
+  }
   const rebind = current !== undefined && agent !== current.agentId
   let setup = current ? automationCanonicalLaunchSetup(current) : {}
   if (rebind) {
-    const visible = input.extraAgentArgs ?? automationLegacyArguments(current.agentId, setup)
+    const visible =
+      input.extraAgentArgs ??
+      (isCustomAcpAgentId(current.agentId)
+        ? undefined
+        : automationLegacyArguments(current.agentId, setup))
     setup = { surface: setup.surface }
     if (
       patch?.arguments === undefined &&
@@ -114,7 +134,9 @@ export function applyAutomationLaunchSetupPatch<
 
 export function automationWithLaunchSetup(automation: Automation): Automation {
   const launchSetup = automationCanonicalLaunchSetup(automation)
-  const extraAgentArgs = automationLegacyArguments(automation.agentId, launchSetup)
+  const extraAgentArgs = isCustomAcpAgentId(automation.agentId)
+    ? undefined
+    : automationLegacyArguments(automation.agentId, launchSetup)
   return {
     ...automationCanonicalDefinition(automation),
     ...(extraAgentArgs !== undefined ? { extraAgentArgs } : {}),
@@ -124,6 +146,9 @@ export function automationWithLaunchSetup(automation: Automation): Automation {
 
 export function automationTerminalLaunchInputs(automation: Automation) {
   const setup = automationCanonicalLaunchSetup(automation)
+  if (isCustomAcpAgentId(automation.agentId)) {
+    throw new Error('A custom ACP agent cannot launch a terminal.')
+  }
   const { agentArgs, sessionOptions } = automationLaunchInputs(automation.agentId, setup)
   return {
     ...(agentArgs !== undefined ? { agentArgs } : {}),

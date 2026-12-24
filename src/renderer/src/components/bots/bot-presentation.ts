@@ -1,3 +1,4 @@
+import type { CustomAcpAgentId } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import {
   botFailure,
   botFailureText,
@@ -24,7 +25,7 @@ import type { AgentSessionRefusalReference } from '../../../../shared/agent-sess
 import { BOT_MEMORY_NO_FACT } from '../../../../shared/bot-memory-quick-add'
 
 /** Bots name their agent as the product does ("Claude Code"); the shared catalog's "Claude" stays app-wide. */
-export function botAgentLabel(agent: TerminalAgent): string {
+export function botAgentLabel(agent: TerminalAgent | CustomAcpAgentId): string {
   return agent === 'claude'
     ? translate('bots.new.agentClaude', 'Claude Code')
     : getAgentLabel(agent)

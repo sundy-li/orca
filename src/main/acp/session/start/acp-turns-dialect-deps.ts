@@ -13,13 +13,28 @@ export function acpTurnsDialectDeps(
   now: () => number
 ): Pick<
   AcpStructuredTurnsDeps,
-  'dialect' | 'compactCommand' | 'compactSession' | 'onPromptsDone' | 'onQueueBoundary'
+  | 'dialect'
+  | 'compactCommand'
+  | 'takeOpeningContext'
+  | 'compactSession'
+  | 'onPromptsDone'
+  | 'onQueueBoundary'
 > {
   const { spec } = launch
   const compactSession = spec.compactSession
+  let openingContext = launch.openingContext
   return {
     dialect: spec.dialect,
     compactCommand: spec.dialect.compactCommand,
+    ...(openingContext
+      ? {
+          takeOpeningContext: () => {
+            const context = openingContext
+            openingContext = undefined
+            return context
+          }
+        }
+      : {}),
     onPromptsDone: () => {
       if (child.lane) {
         askAcpContextReport(child, child.lane, now)

@@ -23,7 +23,7 @@ import type { ActiveOption } from './tab-create-entry-active-option'
 import type { Bot, BotAgent } from '../../../../../shared/bot-types'
 
 export type TabAgentLaunchOption = {
-  agent: TuiAgent
+  agent: TuiAgent | null
   aliases: readonly string[]
   label: string
   disabled?: boolean

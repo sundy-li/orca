@@ -214,6 +214,7 @@ export function useAgentMenuObservation(
         ...(customAgents.length > 0 ? { customAgents } : {}),
         detection,
         defaultTuiAgent: settings?.defaultTuiAgent,
+        defaultCustomAcpAgent: settings?.defaultCustomAcpAgent,
         terminalPending,
         pickerContext: {
           workspace,

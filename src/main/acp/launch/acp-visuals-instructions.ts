@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
 // Agents that cannot load Orca's visuals skill learn of it from their standing instructions.
 
 import type { ReadOnlySessionMode } from '../../bots/bot-look-around-policy'
@@ -72,7 +73,11 @@ export function acpVisualsLaunch(
 
 /** Whether the visuals skill may reach this agent through its standing instructions. */
 export function visualsByInstructions(spec: AcpLaunchSpec): boolean {
-  return spec.instructions !== undefined && !spec.instructionsInWorkspace
+  return (
+    spec.instructions !== undefined &&
+    !spec.instructionsInWorkspace &&
+    !isCustomAcpAgentId(spec.agent)
+  )
 }
 
 function optionalAroundSessionOpen(
@@ -98,6 +103,7 @@ function optionalAroundSessionOpen(
 
 export type AcpInstructionsLaunchFields = Pick<
   AcpInstructionsLaunch,
+  | 'openingContext'
   | 'sessionMeta'
   | 'resumeSessionMeta'
   | 'takesSessionMeta'
@@ -115,6 +121,7 @@ export function acpInstructionsLaunchFields(
     return {}
   }
   return {
+    ...(instructions.openingContext ? { openingContext: instructions.openingContext } : {}),
     ...(instructions.sessionMeta
       ? {
           sessionMeta: instructions.sessionMeta,

@@ -1,3 +1,7 @@
+import {
+  isCustomAcpAgentId,
+  type CustomAcpAgentId
+} from '../../agent-launch/custom-acp/custom-acp-agent'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ChoicePatch, OptionKey } from '../agent-launch/agent-launch-settings-params'
@@ -109,7 +113,7 @@ export const AutomationCreate = lazyZodSchema(() =>
       name: requiredString('Missing automation name'),
       prompt: requiredString('Missing automation prompt'),
       precheck: AutomationPrecheck,
-      agentId: TuiAgent,
+      agentId: z.union([TuiAgent, z.custom<CustomAcpAgentId>(isCustomAcpAgentId)]),
       extraAgentArgs: ExtraAgentArgs,
       launchSetupPatch: AutomationLaunchSetupPatch.optional(),
       runContext: WorkspaceRunContext,
@@ -147,7 +151,7 @@ export const AutomationUpdateFields = lazyZodSchema(() =>
       name: OptionalString,
       prompt: OptionalString,
       precheck: AutomationPrecheck,
-      agentId: TuiAgent.optional(),
+      agentId: z.union([TuiAgent, z.custom<CustomAcpAgentId>(isCustomAcpAgentId)]).optional(),
       extraAgentArgs: ExtraAgentArgs,
       launchSetupPatch: AutomationLaunchSetupPatch.optional(),
       runContext: WorkspaceRunContext,

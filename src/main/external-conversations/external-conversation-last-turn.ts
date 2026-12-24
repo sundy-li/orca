@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 // Which side began a linked chat's latest turn: its conversation, or someone in Orca.
 import { isNativeChatAgent } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type {
@@ -82,7 +83,7 @@ function syncAdmittedBotSwitch(
     fence === link.agentSwitchFence ||
     fence === pending.baseFence ||
     record.provider !== pending.agent ||
-    !isNativeChatAgent(record.provider)
+    !(isNativeChatAgent(record.provider) || isCustomAcpAgentId(record.provider))
   ) {
     return
   }

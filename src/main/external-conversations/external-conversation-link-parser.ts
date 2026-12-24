@@ -1,3 +1,7 @@
+import {
+  isCustomAcpAgentId,
+  type CustomAcpAgentId
+} from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { NATIVE_CHAT_AGENTS } from '../../shared/agent-launch/permissions/agent-chat-permission-support'
@@ -25,11 +29,14 @@ const ExternalConversationLinkSchema = lazyZodSchema(() =>
       .catch(undefined),
     slackPlaceChecked: z.literal(true).optional().catch(undefined),
     sessionId: z.string().min(1),
-    agent: z.enum(NATIVE_CHAT_AGENTS),
+    agent: z.union([z.enum(NATIVE_CHAT_AGENTS), z.custom<CustomAcpAgentId>(isCustomAcpAgentId)]),
     agentSwitchFence: z.number().int().nonnegative().optional().catch(undefined),
     pendingAgentSwitch: z
       .object({
-        agent: z.enum(NATIVE_CHAT_AGENTS),
+        agent: z.union([
+          z.enum(NATIVE_CHAT_AGENTS),
+          z.custom<CustomAcpAgentId>(isCustomAcpAgentId)
+        ]),
         baseFence: z.number().int().nonnegative().optional()
       })
       .optional()

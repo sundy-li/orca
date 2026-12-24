@@ -1,3 +1,7 @@
+import {
+  isCustomAcpAgentId,
+  type CustomAcpAgentId
+} from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import type React from 'react'
 import { cn } from '@/lib/class-names'
 import { getAgentCatalog, getAgentLabel } from '../../../lib/agent-catalog/agent-catalog'
@@ -21,7 +25,7 @@ export function AgentIcon({
   className,
   monochrome = false
 }: {
-  agent: TerminalAgent | null | undefined
+  agent: TerminalAgent | CustomAcpAgentId | null | undefined
   size?: number
   className?: string
   monochrome?: boolean
@@ -30,6 +34,15 @@ export function AgentIcon({
   // Unknown identity gets a neutral glyph so Codex panes cannot briefly display Claude’s icon before hooks arrive.
   if (!agent) {
     return <AgentLetterIcon letter="?" size={size} className={className} />
+  }
+  if (isCustomAcpAgentId(agent)) {
+    return (
+      <AgentLetterIcon
+        letter={getAgentLabel(agent).charAt(0).toUpperCase()}
+        size={size}
+        className={className}
+      />
+    )
   }
   if (agent === 'claude' || agent === 'claude-agent-teams') {
     return <ClaudeIcon size={size} className={className} monochrome={monochrome} />

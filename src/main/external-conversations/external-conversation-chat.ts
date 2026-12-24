@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 // A conversation's native chat (structured session): its deliveries, prompts, turns and Stop.
 import { randomUUID } from 'node:crypto'
 import {
@@ -96,7 +97,7 @@ export function liveLinkAgent(
   link: Pick<ExternalConversationLink, 'sessionId' | 'agent'>
 ): ExternalConversationLink['agent'] {
   const live = agentOf?.(link.sessionId)
-  return live && isNativeChatAgent(live) ? live : link.agent
+  return live && (isNativeChatAgent(live) || isCustomAcpAgentId(live)) ? live : link.agent
 }
 
 /** Live provider of a session on `chats`, or undefined when absent. */

@@ -1,3 +1,9 @@
+import {
+  isCustomAcpAgentId,
+  normalizeCustomAcpAgents,
+  terminalChatAgent
+} from '../../shared/agent-launch/custom-acp/custom-acp-agent'
+import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { Bot } from '../../shared/bot-types'
 import { proposalSoul } from '../../shared/bots/bot-proposal'
 import { botTemplate } from '../../shared/bots/bot-templates'
@@ -14,12 +20,20 @@ type HomeDeps = Pick<BotControllerDependencies, 'botsRoot' | 'filesystem' | 'cre
 
 export async function allocateBotHome(
   deps: HomeDeps,
-  store: HomeStore,
+  store: HomeStore & Partial<Pick<RuntimeStore, 'getSettings'>>,
   draft: Omit<Bot, 'folder' | 'folderWorkspaceId'>,
   input: BotCreateParams,
   checkpoint?: BotAllocationCheckpoint
 ): Promise<HomeRecord> {
   const { name, agent, id, templateId } = draft
+  if (
+    isCustomAcpAgentId(agent) &&
+    !normalizeCustomAcpAgents(store.getSettings?.().customAcpAgents).some(
+      (entry) => entry.id === agent && !entry.disabled
+    )
+  ) {
+    throw new Error('The custom ACP agent is not enabled on this host.')
+  }
   const slug = templateBotFolderName(name, botTemplate(templateId), input.templateNameShown)
   const folder = checkpoint ? `${slug}-${id}` : slug
   await checkpoint?.({ ...draft, folder, folderWorkspaceId: id })
@@ -37,7 +51,7 @@ export type BotsHomeCreateInput = {
   folderPath: string
   agentLaunchMode: 'structured'
   /** Absent for a shared agent's home: its owner's computer runs it, on an agent not known here. */
-  createdWithAgent?: Bot['agent']
+  createdWithAgent?: TuiAgent
 }
 
 export function botsHomeCreateInput(
@@ -45,12 +59,13 @@ export function botsHomeCreateInput(
   botsRoot: string,
   home: { name: string; folderPath: string; agent?: Bot['agent'] }
 ): BotsHomeCreateInput {
+  const agent = terminalChatAgent(home.agent)
   return {
     projectGroupId: botsProjectGroupId(store, botsRoot),
     name: home.name,
     folderPath: home.folderPath,
     agentLaunchMode: 'structured',
-    ...(home.agent ? { createdWithAgent: home.agent } : {})
+    ...(agent ? { createdWithAgent: agent } : {})
   }
 }
 

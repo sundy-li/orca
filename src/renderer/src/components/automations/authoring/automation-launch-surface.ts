@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { encodeAutomationLaunchEdit } from '../../../../../shared/automations/launch/automation-launch-source-edits'
 import {
   applyAutomationLaunchSetupPatch,
@@ -55,6 +56,9 @@ export function automationChatSupport(
   draft: AutomationDraft,
   workspace: ProspectiveWorkspace
 ): boolean | null {
+  if (isCustomAcpAgentId(draft.agentId)) {
+    return draft.bot !== null
+  }
   const input = buildAgentLaunchRouteInput(state, { agent: draft.agentId, workspace })
   if (
     input.hostCapabilities !== null &&
@@ -87,6 +91,9 @@ export function automationDraftSurface(
   settings: GlobalSettings | null,
   chatSupported: boolean | null
 ): 'chat' | 'terminal' {
+  if (isCustomAcpAgentId(draft.agentId)) {
+    return 'chat'
+  }
   return (
     draft.surface ??
     (chatSupported !== false && nativeChatPreferenceFor(settings, draft.agentId)

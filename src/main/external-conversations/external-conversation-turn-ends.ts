@@ -1,3 +1,4 @@
+import type { CustomAcpAgentId } from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { answersThroughOutbox } from '../../shared/agent-session/journal/journal-connector-reply'
 // The ends of chat turns their conversation didn't ask for: one adopted for its prompt tells how it
 // went and never what it said; an Orca-typed turn of a chat posting to Slack posts its reply too.
@@ -24,7 +25,7 @@ export type { SlackMirrorTurn } from './slack-mirror'
 export type ChatTurnEnd = {
   ended: Omit<Extract<ConversationEvent, { kind: 'turn-ended' }>, 'origin'>
   news: Extract<ChatNews, { kind: 'turn-ended' }>
-  agent: NativeChatAgent
+  agent: NativeChatAgent | CustomAcpAgentId
   emit: (event: ConversationEvent) => void
   /** Whom the turn acts for, once its journal is read. */
   turnFor: (turn: EndedChatTurn) => Pick<ChatTurnEnd['ended'], 'turnFor'>

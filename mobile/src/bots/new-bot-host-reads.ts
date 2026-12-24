@@ -48,18 +48,17 @@ const botAgentChoicesRead = bindDeferredRpcOperation(
             return { agents: [...BOT_AGENTS], failed: true, ...newChat }
           }
           // A newer host's agent this build can't name or draw is left out.
-          const known = BOT_AGENTS.filter((agent) => agents.includes(agent))
+          const known = agents.filter(isBotAgent)
           // An older host sends no default: pick as the host's New bot does, not by display order.
           const picked =
             known.find((agent) => agent === defaultAgent) ??
-            BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent))
+            BOT_NEW_AGENT_PRIORITY.find((agent) => known.includes(agent)) ??
+            known[0]
           return {
             agents: known,
             defaultAgent: picked,
             unavailable: Object.fromEntries(
-              BOT_AGENTS.flatMap((agent) =>
-                unavailable?.[agent] === undefined ? [] : [[agent, unavailable[agent]]]
-              )
+              Object.entries(unavailable ?? {}).filter(([agent]) => isBotAgent(agent))
             ),
             ...newChat
           }

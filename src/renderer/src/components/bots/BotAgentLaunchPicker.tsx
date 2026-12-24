@@ -1,3 +1,5 @@
+import { terminalChatAgent } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
+import { customBotAgentPickerChoices, customBotAgentTrigger } from './custom-bot-agent-picker'
 // @protected-copy scope=file
 // Picks a bot's permission, including for a bot made from someone else's link.
 // The bot's agent with its model, effort and permissions: the agent picker, chat only, keeping a setup.
@@ -310,7 +312,7 @@ function BotAgentLaunchPickerInner({
     worktreeId,
     model,
     menuOpen,
-    catalogAgent ?? value.agent
+    catalogAgent ?? terminalChatAgent(value.agent) ?? undefined
   )
   const { entries, draftForEntry } = useBotAgentPickerEntries(
     observed,
@@ -372,6 +374,18 @@ function BotAgentLaunchPickerInner({
         onSelect: inherit.onChoose
       }
     : undefined
+  const customize = !inherit?.chosen && !chatDefaultChosen
+  const customChoices = customBotAgentPickerChoices(
+    model,
+    choices,
+    customize ? value.agent : undefined,
+    (agent) => {
+      if (agent !== value.agent) {
+        const permissionMode = permissionOn(agent, carried)
+        onChange({ agent, ...(permissionMode ? { permissionMode } : {}) })
+      }
+    }
+  )
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <AgentLaunchPicker
@@ -379,7 +393,7 @@ function BotAgentLaunchPickerInner({
         variant={variant}
         entries={entries}
         defaultModelLabel={hintedModel?.label}
-        agent={inherit?.chosen ? (inherit.agent ?? null) : value.agent}
+        agent={terminalChatAgent(inherit?.chosen ? inherit.agent : value.agent)}
         {...(inherit?.chosen
           ? {
               triggerLabel: inherit.label,
@@ -388,7 +402,9 @@ function BotAgentLaunchPickerInner({
             }
           : chatDefaultChosen
             ? { triggerLabel: chatDefaultLabel, triggerIcon: chatDefaultFieldDot }
-            : {})}
+            : customize
+              ? customBotAgentTrigger(model, value.agent)
+              : {})}
         draftScope={scope}
         draftForEntry={draftForEntry}
         disabled={disabled}
@@ -396,11 +412,9 @@ function BotAgentLaunchPickerInner({
         onOpenChange={setMenuOpen}
         onCatalogOpen={setCatalogAgent}
         onPick={onPick}
-        choices={
-          extraChoice || chatDefaultChoice
-            ? [chatDefaultChoice, extraChoice].filter((choice) => choice !== undefined)
-            : undefined
-        }
+        choices={[chatDefaultChoice, ...customChoices, extraChoice].filter(
+          (choice) => choice !== undefined
+        )}
       />
       {showChatDefaultHint && !inherit && !value.launch?.model ? (
         // Without its own model the picker shows the owner's chat default, which the bot didn't choose.

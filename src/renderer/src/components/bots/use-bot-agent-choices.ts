@@ -59,7 +59,7 @@ export function useBotAgentMenu(
     choices: botAgentChoices(model, current, installedOnly),
     defaultAgent:
       model.state === 'settled'
-        ? readyBotDefaultAgent(model, model.defaultTuiAgent)
+        ? readyBotDefaultAgent(model, model.defaultCustomAcpAgent ?? model.defaultTuiAgent)
         : hostDefault && isBotAgent(hostDefault)
           ? hostDefault
           : undefined

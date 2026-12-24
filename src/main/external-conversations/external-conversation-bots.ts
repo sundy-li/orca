@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 // A connector conversation in a bot's home: a native chat there, checked against the bot on every delivery.
 import type { ConnectorWorkLink } from '../../shared/connector-work-link-contract'
 import type {
@@ -113,7 +114,10 @@ export async function botChatFor(
                   record.stagedTargetSelection === undefined
                     ? target
                     : null
-                if (picked && isNativeChatAgent(picked.agent)) {
+                if (
+                  picked &&
+                  (isNativeChatAgent(picked.agent) || isCustomAcpAgentId(picked.agent))
+                ) {
                   const baseFence = record.providerSwitchedAtFence
                   writeLinkFact(
                     store,

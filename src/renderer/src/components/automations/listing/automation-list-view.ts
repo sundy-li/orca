@@ -1,3 +1,7 @@
+import {
+  isCustomAcpAgentId,
+  type ChatAgentId
+} from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { hostStableKey } from '../../../../../shared/automations/ownership/automation-owner-key'
 import type { AutomationListRow } from './automation-list-row-identity'
@@ -31,7 +35,7 @@ export type AutomationListViewItem =
       enabled: boolean
       lastRunAt: number | null
       lastRun: AutomationLastRunSnapshot
-      agentId: TuiAgent
+      agentId: ChatAgentId
       row: AutomationListRow
     }
   | {
@@ -214,7 +218,9 @@ export function filterAutomationListRows(
       matchesStatusFilter(row.automation.enabled, filter.status) &&
       matchesLastRunFilter(getAutomationRowLastRunSnapshot(row, t), filter.lastRun) &&
       (filter.agentIds.length === 0 ||
-        (!runsOnChatAgent(row.automation) && filter.agentIds.includes(row.automation.agentId))) &&
+        (!runsOnChatAgent(row.automation) &&
+          !isCustomAcpAgentId(row.automation.agentId) &&
+          filter.agentIds.includes(row.automation.agentId))) &&
       (!bot ||
         (row.automation.workspaceId === bot.workspaceId &&
           botHost !== null &&

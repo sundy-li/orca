@@ -39,7 +39,8 @@ export type BotStore = Required<
     | 'updateFolderWorkspace'
   >
 > &
-  OfferStorage
+  OfferStorage &
+  Partial<Pick<RuntimeStore, 'getSettings'>>
 
 export type BotOfferStore = BotStore & Required<OfferStorage>
 

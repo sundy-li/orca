@@ -248,7 +248,7 @@ function TabBarCreateEntrySession({
       }
       const accepted = onLaunchAgentOption
         ? onLaunchAgentOption(selectedOption.option)
-        : onLaunchAgent?.(selectedOption.option.agent)
+        : selectedOption.option.agent && onLaunchAgent?.(selectedOption.option.agent)
       if (accepted !== false) {
         onDidOpenEntry?.()
       }

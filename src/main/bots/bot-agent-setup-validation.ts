@@ -1,4 +1,4 @@
-import { BOT_AGENTS, type Bot, type BotAgent } from '../../shared/bot-types'
+import type { Bot, BotAgent } from '../../shared/bot-types'
 import {
   mergeBotAgentSetup,
   sameBotAgentSetup,
@@ -63,7 +63,7 @@ function assertAgentRunnable(
   allowInstallFirst: boolean
 ): void {
   const canUse = (id: BotAgent) =>
-    choices.unavailable[id] === undefined ||
+    (choices.agents.includes(id) && choices.unavailable[id] === undefined) ||
     (allowInstallFirst &&
       choices.unavailable[id] === 'not-installed' &&
       choices.agents.includes(id))
@@ -71,7 +71,7 @@ function assertAgentRunnable(
     return
   }
   const reason = choices.unavailable[agent]
-  const runnable = BOT_AGENTS.filter(canUse)
+  const runnable = choices.agents.filter(canUse)
   const note = runnable.length
     ? `Available agents on this host: ${runnable.join(', ')}.`
     : 'No runnable bot agents are currently available on this host.'

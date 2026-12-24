@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { automationTerminalLaunchInputs } from '../../../shared/automations/launch/automation-launch-setup'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 // Automations observe PTYs, so launch terminal agents regardless of the chat default.
@@ -41,6 +42,9 @@ export async function launchAutomationTerminalAgent(
 ): Promise<AutomationTerminalAgentLaunch> {
   const { automation, run, target, gate } = request
   const agent = automation.agentId
+  if (isCustomAcpAgentId(agent)) {
+    throw new Error('Custom ACP agents can only run bot automations.')
+  }
   const selectedTarget =
     automation.workspaceMode === 'existing'
       ? await resolveLocalExistingWorkspace(runtime, automation, target)

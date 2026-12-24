@@ -18,7 +18,7 @@ import {
 } from './bot-team-shares'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { DISCORD_SNOWFLAKE_PATTERN } from '../connector-bot-discord-contract'
-import { BOT_AGENTS } from './bot-agents'
+import { BOT_AGENTS, BotAgentSchema, type BotAgent } from './bot-agents'
 import { TELEGRAM_NUMERIC_ID_PATTERN } from '../connector-bot-telegram-contract'
 import { LarkRegionSchema } from '../connector-bot-lark-contract'
 
@@ -160,7 +160,7 @@ export const BotSchema = lazyZodSchema(() =>
     folder: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     /** The bot's home folder workspace, in the hidden Bots project group. */
     folderWorkspaceId: z.string().min(1),
-    agent: z.enum(BOT_AGENTS),
+    agent: BotAgentSchema,
     avatar: z.string().nullable(),
     /** The mascot's tile color; absent or null, its own sky blue. Older hosts drop it. */
     avatarColor: BotAvatarColorSchema.nullable().optional().catch(undefined),
@@ -244,7 +244,7 @@ export const BotSchema = lazyZodSchema(() =>
     /** When chatSessionId became its Chat; its row line leaves out what finished before. Older hosts drop it. */
     chatStartedAt: z.number().optional().catch(undefined),
     /** The agent its Chat belongs to; an in-chat harness switch never changes it. Older hosts drop it. */
-    chatAgent: z.enum(BOT_AGENTS).optional().catch(undefined),
+    chatAgent: BotAgentSchema.optional().catch(undefined),
     /** Look around, once changed; absent is on with the defaults. Older hosts drop it. */
     // A malformed value reads as unset rather than losing the whole bot.
     lookAround: BotLookAroundSchema.optional().catch(undefined),
@@ -304,7 +304,7 @@ export const BotSchema = lazyZodSchema(() =>
   })
 )
 
-export type BotAgent = (typeof BOT_AGENTS)[number]
+export type { BotAgent } from './bot-agents'
 export type BotMember = z.infer<typeof BotMemberSchema>
 export type BotNotifications = z.infer<typeof BotNotificationsSchema>
 export type BotSlackApp = z.infer<typeof BotSlackAppSchema>

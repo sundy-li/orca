@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { automationLegacyArguments } from '../../../../../shared/automations/launch/automation-legacy-arguments'
 import { automationCanonicalLaunchSetup } from '../../../../../shared/automations/launch/automation-canonical-launch-setup'
 import { hasModernAutomationLaunchSetup } from '../../../../../shared/automations/launch/automation-launch-setup'
@@ -16,6 +17,7 @@ export function editsSupplementalArguments(draft: AutomationDraft, modern: boole
     modern &&
     !(
       input?.kind === 'legacy' &&
+      !isCustomAcpAgentId(draft.agentId) &&
       !parseExtraAgentArgs({ agent: draft.agentId, extraAgentArgs: input.value }).ok
     )
   )
@@ -47,7 +49,9 @@ export function pickAutomationLaunch(
       ? current.extraAgentArgs
       : current.launchArgumentsInput?.kind === 'legacy'
         ? current.launchArgumentsInput.value
-        : automationLegacyArguments(current.agentId, current)
+        : isCustomAcpAgentId(current.agentId)
+          ? undefined
+          : automationLegacyArguments(current.agentId, current)
     setup = { surface: pickedSurface ?? surface, ...(extraAgentArgs ? { extraAgentArgs } : {}) }
     patch =
       modern || hasModernAutomationLaunchSetup(current) || current.launchSetupPatch?.copy
@@ -98,6 +102,9 @@ export function editAutomationLegacyDraft(
   value: string,
   modern: boolean
 ): AutomationDraft {
+  if (isCustomAcpAgentId(current.agentId)) {
+    return current
+  }
   const kind = modern ? 'supplemental' : 'legacy'
   const { setup, patch } = foldAutomationSourceEdit(
     current.agentId,

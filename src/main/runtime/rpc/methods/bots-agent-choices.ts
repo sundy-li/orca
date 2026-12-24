@@ -1,3 +1,4 @@
+import { normalizeCustomAcpAgents } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 // `bots.agentChoices`: the agents this host's New bot offers and the one it picks first, and those its
 // + menu offers for a new chat, for a client that can't read this host's agent menu itself (a phone, a
 // teammate's Orca). Same rows, filters and pick as the desktop's, from this host's own facts.
@@ -110,11 +111,27 @@ export async function hostBotAgentChoices(
     includeChatOnlyInstalled: true,
     hostPlatform: process.platform
   })
-  const model = { state: 'settled' as const, rows, detection: { detectedIds } }
+  const customAgents = normalizeCustomAcpAgents(settings.customAcpAgents).flatMap((agent) => {
+    const availability = roster?.get(agent.id)
+    if (agent.disabled || (roster && (!availability || availability.state === 'refused'))) {
+      return []
+    }
+    return [
+      {
+        agent: agent.id,
+        label: agent.name,
+        ...(availability?.chatProgram === 'missing' ? { missing: true as const } : {})
+      }
+    ]
+  })
+  const model = { state: 'settled' as const, rows, customAgents, detection: { detectedIds } }
   const agents = botAgentChoices(model)
   return {
     agents,
-    defaultAgent: newBotAgent(agents, readyBotDefaultAgent(model, settings.defaultTuiAgent)),
+    defaultAgent: newBotAgent(
+      agents,
+      readyBotDefaultAgent(model, settings.defaultCustomAcpAgent ?? settings.defaultTuiAgent)
+    ),
     newChatAgents: hostNewChatAgents(model),
     // Why each bot agent a card asks for can't run here as it is now, for that card; one New bot
     // only offers to install first counts as not installed. Older hosts omit it.

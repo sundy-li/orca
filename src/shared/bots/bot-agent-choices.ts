@@ -6,6 +6,11 @@ import {
   type ChatUnavailableReason,
   type NewTabAgentMenuRow
 } from '../agent-launch/picker/agent-launch-picker-rows'
+import {
+  isCustomAcpAgentId,
+  terminalChatAgent,
+  type CustomAcpAgentId
+} from '../agent-launch/custom-acp/custom-acp-agent'
 import { listAgentMenuRows } from '../agent-launch/picker/agent-launch-picker-listing'
 import {
   BOT_AGENTS,
@@ -21,6 +26,7 @@ export type BotAgentMenuModel =
   | {
       state: 'settled'
       rows: readonly NewTabAgentMenuRow[]
+      customAgents?: readonly { agent: CustomAcpAgentId; label: string; missing?: true }[]
       detection: { detectedIds: readonly string[] | null }
     }
 
@@ -35,6 +41,12 @@ function botAgentOnHost(
   agent: BotAgent,
   model: Extract<BotAgentMenuModel, { state: 'settled' }>
 ): BotNewChatAgent {
+  if (isCustomAcpAgentId(agent)) {
+    const row = model.customAgents?.find((entry) => entry.agent === agent)
+    return row && !row.missing
+      ? { agent }
+      : { agent, unavailable: row?.missing ? 'not-installed' : 'not-on-host' }
+  }
   const own = model.rows.filter((entry) => entry.agent === agent)
   if (own.length === 0) {
     // No row: the agent is not on this host, or the host could not be asked.
@@ -80,7 +92,13 @@ export function botChatRows(rows: readonly NewTabAgentMenuRow[]): NewTabAgentMen
 export function hostNewChatAgents(
   model: Extract<BotAgentMenuModel, { state: 'settled' }>
 ): BotNewChatAgent[] {
-  return chatAgentsIn(botChatRows(model.rows), model)
+  return [...chatAgentsIn(botChatRows(model.rows), model), ...customChatAgents(model)]
+}
+
+function customChatAgents(
+  model: Extract<BotAgentMenuModel, { state: 'settled' }>
+): BotNewChatAgent[] {
+  return (model.customAgents ?? []).filter((row) => !row.missing).map(({ agent }) => ({ agent }))
 }
 
 function chatAgentsIn(
@@ -125,8 +143,14 @@ export function botNewChatAgents(
   const rows = botChatRows(model.rows)
   // A CLI too old for chat counts as ready to the listing, but starts no side chat.
   const anyStarts = rows.some(agentMenuRowSupportsChat)
-  const listed = search || !anyStarts ? rows : listAgentMenuRows(rows, '', bot.agent)
-  const enabled = ownAgentFirst(bot.agent, chatAgentsIn(listed, model))
+  const listed =
+    search || !anyStarts
+      ? rows
+      : listAgentMenuRows(rows, '', terminalChatAgent(bot.agent) ?? undefined)
+  const enabled = ownAgentFirst(bot.agent, [
+    ...chatAgentsIn(listed, model),
+    ...customChatAgents(model)
+  ])
   return listsOwnOrStartable(bot.agent, enabled)
     ? enabled
     : [botAgentWithoutChat(bot.agent, model), ...enabled]
@@ -205,7 +229,7 @@ export function botAgentChoices(
   if (model.state === 'loading') {
     return current ? [current] : []
   }
-  return BOT_AGENTS.filter(
+  const builtins: BotAgent[] = BOT_AGENTS.filter(
     (agent) =>
       agent === current ||
       model.rows.some(
@@ -215,6 +239,13 @@ export function botAgentChoices(
           (!installedOnly || agentMenuRowReady(row))
       )
   )
+  return [
+    ...builtins,
+    ...new Set([
+      ...customChatAgents(model).map(({ agent }) => agent),
+      ...(current && isCustomAcpAgentId(current) ? [current] : [])
+    ])
+  ]
 }
 
 /** A new bot's agent among those a bot can start here as it is now, not by installing them first: the
@@ -235,7 +266,8 @@ export function newBotAgent(
 ): BotAgent | undefined {
   return (
     choices.find((agent) => agent === defaultAgent) ??
-    BOT_NEW_AGENT_PRIORITY.find((agent) => choices.includes(agent))
+    BOT_NEW_AGENT_PRIORITY.find((agent) => choices.includes(agent)) ??
+    choices[0]
   )
 }
 
@@ -275,7 +307,7 @@ export function botAgentsNotRunnable(
   }
   const runnable = botAgentChoices(model, undefined, true)
   const unavailable: Partial<Record<BotAgent, ChatUnavailableReason | 'off'>> = {}
-  for (const agent of BOT_AGENTS) {
+  for (const agent of [...BOT_AGENTS, ...(model.customAgents ?? []).map(({ agent }) => agent)]) {
     if (!runnable.includes(agent)) {
       const check = botAgentAvailability(agent, model, runnable)
       unavailable[agent] = check.kind === 'unavailable' ? check.reason : 'not-installed'

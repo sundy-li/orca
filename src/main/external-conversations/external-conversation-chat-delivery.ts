@@ -1,3 +1,4 @@
+import type { CustomAcpAgentId } from '../../shared/agent-launch/custom-acp/custom-acp-agent'
 // A conversation's delivery to a native chat, and which of the chat's turns were deliveries.
 import type {
   ConnectorAsker,
@@ -34,7 +35,7 @@ export type BotThreadSwitch = {
 export type LinkableChat = {
   worktreeId: string
   sessionId: string
-  agent: NativeChatAgent
+  agent: NativeChatAgent | CustomAcpAgentId
   bot?: ExternalConversationBot
   botSwitch?: BotThreadSwitch
   slackPlace?: SlackPlace

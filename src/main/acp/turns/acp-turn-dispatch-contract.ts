@@ -48,6 +48,8 @@ export type AcpStructuredTurnsDeps = {
   agentName: string
   dialect?: AcpDialect
   compactCommand?: string
+  /** Standing context for the first prompt actually sent by this child. */
+  takeOpeningContext?: () => string | undefined
   /** Compacts outside the prompt when the agent's ACP cannot; an abort stops it. */
   compactSession?: (signal: AbortSignal) => Promise<void>
   now: () => number

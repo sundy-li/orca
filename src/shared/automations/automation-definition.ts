@@ -1,4 +1,4 @@
-import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import type { ChatAgentId } from '../agent-launch/custom-acp/custom-acp-agent'
 import type { SetupDecision } from '../worktree/create-types'
 import type { TaskSourceContext, WorkspaceRunContext } from '../work-items/task-source-context'
 import type {
@@ -49,7 +49,7 @@ export type Automation = {
   name: string
   prompt: string
   precheck: AutomationPrecheck | null
-  agentId: TuiAgent
+  agentId: ChatAgentId
   surface?: 'chat' | 'terminal'
   launchSetup?: AutomationLaunchSetup
   launchPreferences?: AutomationLaunchPreferences
@@ -110,7 +110,7 @@ export type AutomationCreateInput = {
   name: string
   prompt: string
   precheck?: AutomationPrecheck | null
-  agentId: TuiAgent
+  agentId: ChatAgentId
   launchSetupPatch?: AutomationLaunchSetupPatch
   /** Empty or whitespace means no extras. */
   extraAgentArgs?: string

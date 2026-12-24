@@ -32,6 +32,10 @@ export function customAcpLaunchSpec(agent: CustomAcpAgent): AcpLaunchSpec {
     args: () => [...args],
     env: { ...agent.env },
     dialect: CUSTOM_ACP_DIALECT,
+    instructions: {
+      eachStart: true,
+      launch: async ({ text }) => ({ openingContext: text })
+    },
     loginCommand: [],
     account: CUSTOM_ACP_ACCOUNT,
     installDirectories: () => [],

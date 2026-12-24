@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { automationCanonicalLaunchSetup } from '../../../shared/automations/launch/automation-canonical-launch-setup'
 import { automationLaunchInputs } from '../../../shared/automations/launch/automation-launch-choices'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -60,6 +61,10 @@ async function launchChat(
   request: AutomationChatLaunchRequest
 ): Promise<AutomationChatAgentLaunch> {
   const { automation, run, target, gate } = request
+  const agent = automation.agentId
+  if (isCustomAcpAgentId(agent)) {
+    throw new Error('Custom ACP agents can only run bot automations.')
+  }
   let published: AutomationChatAgentLaunch | undefined
   if (automation.reuseSession && automation.workspaceId) {
     const reused = await reuseAutomationChat(runtime, request)
@@ -67,16 +72,13 @@ async function launchChat(
       return reused
     }
   }
-  const views = automationLaunchInputs(
-    automation.agentId,
-    automationCanonicalLaunchSetup(automation)
-  )
+  const views = automationLaunchInputs(agent, automationCanonicalLaunchSetup(automation))
   const operationId = automationRunOperationId(run, 'fresh-launch')
   gate.check()
   try {
     const result = await launchAgentOnHost(
       {
-        agent: automation.agentId,
+        agent: agent,
         operationId,
         surface: 'chat',
         ...(views.chatSessionOptions !== undefined
@@ -117,7 +119,7 @@ async function launchChat(
     )
     if (result.prompt?.outcome !== 'journaled' && result.prompt?.outcome !== 'handed-to-terminal') {
       throw new AutomationRunLaunchError(
-        `${tuiAgentDisplayName(automation.agentId)} started, but Orca could not confirm this run's prompt. Open the run before trying again.`,
+        `${tuiAgentDisplayName(agent)} started, but Orca could not confirm this run's prompt. Open the run before trying again.`,
         published ?? publishedLaunchTarget(runtime, result)
       )
     }
@@ -131,9 +133,9 @@ async function launchChat(
         : error.message.includes('agent_session_operation_expired'))
     ) {
       throw new AutomationRunLaunchError(
-        `${tuiAgentDisplayName(automation.agentId)} could not start because this run waited too long. Run the automation again.`
+        `${tuiAgentDisplayName(agent)} could not start because this run waited too long. Run the automation again.`
       )
     }
-    return automationRunAcceptedTarget(runtime, run, published, error, automation.agentId)
+    return automationRunAcceptedTarget(runtime, run, published, error, agent)
   }
 }

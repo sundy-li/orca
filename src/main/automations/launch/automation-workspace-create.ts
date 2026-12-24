@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { automationTerminalLaunchInputs } from '../../../shared/automations/launch/automation-launch-setup'
 import { hostQualifiedRepoSelector } from '../../runtime/workspaces/catalog/runtime-repo-selector'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
@@ -48,6 +49,10 @@ export function buildAutomationWorktreeCreateArgs({
   createdAt?: number
 }): RuntimeCreateManagedWorktreeArgs {
   const setup = automationTerminalLaunchInputs(automation)
+  const agent = automation.agentId
+  if (isCustomAcpAgentId(agent)) {
+    throw new Error('Custom ACP agents can only run bot automations.')
+  }
   return {
     repoSelector: hostQualifiedRepoSelector(`id:${repo.id}`, getRepoExecutionHostId(repo)),
     ...buildHeadlessAutomationWorkspaceNaming(run, repo),
@@ -56,8 +61,8 @@ export function buildAutomationWorktreeCreateArgs({
     // Only the approved content runs; a branch that changed it skips setup.
     ...(automation.setupTrustHash ? { approvedSetupHash: automation.setupTrustHash } : {}),
     activate: false,
-    createdWithAgent: automation.agentId,
-    startupAgent: automation.agentId,
+    createdWithAgent: agent,
+    startupAgent: agent,
     startupPrompt: automation.prompt,
     startupSuppressUpdatePrompt: true,
     startupTitle: run.title,

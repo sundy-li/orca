@@ -1,3 +1,4 @@
+import { terminalChatAgent } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../shared/bot-types'
@@ -28,9 +29,12 @@ export function buildBotNewChatSearchOptions(
   return agents.map(({ agent, unavailable }): TabAgentLaunchOption => {
     const label = botAgentLabel(agent)
     // The agent's own names and command, as in other workspaces, plus the section's words.
-    const agentAliases = buildTabAgentLaunchOptions([agent], commandOverrides)[0]?.aliases ?? []
+    const terminal = terminalChatAgent(agent)
+    const agentAliases = terminal
+      ? (buildTabAgentLaunchOptions([terminal], commandOverrides)[0]?.aliases ?? [])
+      : []
     return {
-      agent,
+      agent: terminal,
       id: `${BOT_CHAT_OPTION_ID_PREFIX}${agent}`,
       label,
       aliases: [...new Set([...agentAliases, ...searchAliases(label), ...sideChatAliases])],

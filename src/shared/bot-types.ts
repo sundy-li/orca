@@ -1,3 +1,4 @@
+export { BotAgentSchema } from './bots/bot-agents'
 import {
   BOT_AGENTS,
   BotSchema,
@@ -10,6 +11,7 @@ import {
   type BotSlackLink,
   type BotTelegramLink
 } from './bots/bot-record-schemas'
+import { isCustomAcpAgentId } from './agent-launch/custom-acp/custom-acp-agent'
 import { normalizeTelegramUsername } from './connector-bot-telegram-contract'
 
 export {
@@ -54,7 +56,7 @@ export {
 } from './bots/bot-record-schemas'
 
 export function isBotAgent(agent: string): agent is BotAgent {
-  return BOT_AGENTS.some((entry) => entry === agent)
+  return isCustomAcpAgentId(agent) || BOT_AGENTS.some((entry) => entry === agent)
 }
 
 /** Memory upkeep runs tool-free, so every bot agent runs it; Look around is `lookAroundSupported`. */

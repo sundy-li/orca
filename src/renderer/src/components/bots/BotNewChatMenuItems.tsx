@@ -8,7 +8,6 @@ import { AgentInstallOffers } from '../agent/AgentInstallOffers'
 import type { AgentPickerMenuLaunch } from '../agent/AgentLaunchPickerMenuRow'
 import { AgentPickerResultsScroller } from '../agent/AgentPickerResultsScroller'
 import type { NewTabAgentMenuModel } from '../agent/launch-menu/new-tab-agent-menu-model'
-import { isAgentMenuZeroReady } from '../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { chatUnavailableLabel } from '../agent/launch-menu/agent-menu-row-presentation'
 import { AgentMenuLoadingRows } from '../agent/launch-menu/AgentMenuItems'
 import { botAgentLabel } from './bot-presentation'
@@ -37,7 +36,7 @@ export function BotNewChatMenuItems({
   const entries = offers.agents
   const isTeammate = offers.workspaceTabs === 'teammate'
   const loading = !isTeammate && model?.state === 'loading'
-  const hasReady = !(isTeammate ? false : isAgentMenuZeroReady(model)) && entries.length > 0
+  const hasReady = entries.length > 0
   if (loading) {
     return <AgentMenuLoadingRows count={model.placeholderCount} variant="create" />
   }

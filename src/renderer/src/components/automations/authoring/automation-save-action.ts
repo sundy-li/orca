@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { useAppStore } from '@/store/index'
 import {
   automationChatSupport,
@@ -114,7 +115,8 @@ export function createAutomationSaveAction(context: AutomationSaveContext) {
     }
     if (
       editingAutomationId === null &&
-      !isTuiAgentEnabled(draft.agentId, settings?.disabledTuiAgents)
+      (isCustomAcpAgentId(draft.agentId) ||
+        !isTuiAgentEnabled(draft.agentId, settings?.disabledTuiAgents))
     ) {
       showAutomationValidationError(
         local,

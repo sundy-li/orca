@@ -1,3 +1,4 @@
+import type { ChatAgentId } from '../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import type { AgentSessionModelCatalogResult } from '../../../../shared/agent-session/agent-session-wire'
 import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git-client-context'
 import {
@@ -97,7 +98,7 @@ export function agentPickerModelCatalogReads(
 export async function readAgentPickerLaunchSupport(
   target: RuntimeClientTarget | null,
   selector: string | undefined,
-  agent: AgentPickerEntry['agent']
+  agent: ChatAgentId
 ): Promise<AgentPickerEntry['structured'] | undefined> {
   if (!selector || !target) {
     return undefined

@@ -4,6 +4,14 @@ import { partitionPersistedBots } from '../bot-types'
 import { BotUpdate } from '../rpc-contract/bots-params'
 import { BotGroupMessageSchema } from './bot-group-schema'
 
+it('keeps a custom ACP Bot and its Home Chat agent when loading persisted records', () => {
+  const agent = 'custom-acp-evot'
+  const saved = JSON.parse(JSON.stringify([makeTestBot({ agent, chatAgent: agent })]))
+  const { bots, unreadable } = partitionPersistedBots(saved, [])
+  expect(unreadable).toEqual([])
+  expect(bots[0]).toMatchObject({ agent: 'custom-acp-evot', chatAgent: 'custom-acp-evot' })
+})
+
 describe('stored outfits', () => {
   it("keeps an outfit a newer version added through this version's load and save", () => {
     const saved = JSON.parse(JSON.stringify([makeTestBot({ avatarOutfit: 'aviator' })]))

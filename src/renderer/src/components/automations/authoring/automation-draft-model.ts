@@ -1,3 +1,4 @@
+import { isCustomAcpAgentId } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { buildAutomationRrule } from '../../../../../shared/automations/scheduling/automation-schedule-occurrences'
 import { automationLaunchInputs } from '../../../../../shared/automations/launch/automation-launch-choices'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
@@ -81,7 +82,11 @@ export function getAgentLabel(agentId: string): string {
 export function getDraftExtraAgentArgsError(
   draft: Pick<AutomationDraft, 'agentId' | 'extraAgentArgs' | 'surface'>
 ): string | null {
-  if (draft.surface === 'chat' || !hasExtraAgentArgs(draft.extraAgentArgs)) {
+  if (
+    isCustomAcpAgentId(draft.agentId) ||
+    draft.surface === 'chat' ||
+    !hasExtraAgentArgs(draft.extraAgentArgs)
+  ) {
     return null
   }
   const parsed = parseExtraAgentArgs({
@@ -104,6 +109,9 @@ export function draftExtraAgentArgsNeedFreshSession(
     | 'agentArgs'
   >
 ): boolean {
+  if (isCustomAcpAgentId(draft.agentId)) {
+    return false
+  }
   const views = automationLaunchInputs(draft.agentId, draft)
   const choices = draft.surface === 'chat' ? views.chatSessionOptions : views.sessionOptions
   const consumed =

@@ -1,3 +1,4 @@
+import { terminalChatAgent } from '../../../../../shared/agent-launch/custom-acp/custom-acp-agent'
 import { useCallback, useMemo, useState, type ComponentProps } from 'react'
 import { AgentLaunchDefaultsFields } from '@/components/agent/AgentLaunchDefaultsFields'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
@@ -34,12 +35,15 @@ import {
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
 function legacyArgumentsDraft(draft: AutomationDraft): AutomationDraft {
+  const agent = terminalChatAgent(draft.agentId)
   return {
     ...draft,
     extraAgentArgs:
       draft.launchArgumentsInput?.kind === 'legacy'
         ? draft.launchArgumentsInput.value
-        : (automationLegacyArguments(draft.agentId, draft) ?? '')
+        : agent
+          ? (automationLegacyArguments(agent, draft) ?? '')
+          : ''
   }
 }
 
@@ -66,7 +70,8 @@ export function AutomationAgentLaunchPicker({
   const state = useAppStoreWithHostStatuses(selectAgentLaunchRouteView)
   const [menuOpen, setMenuOpen] = useState(false)
   const [catalogAgent, setCatalogAgent] = useState<AgentPickerEntry['agent']>()
-  const route = buildAgentLaunchRouteInput(state, { agent: draft.agentId, workspace })
+  const agent = terminalChatAgent(draft.agentId)
+  const route = buildAgentLaunchRouteInput(state, { agent: agent ?? 'claude', workspace })
   const host = parseExecutionHostId(route.executionHostId)
   const detectionTarget = useMemo(
     () => agentDetectionTargetForHost(route.executionHostId, workspace.worktreeId),
@@ -123,7 +128,7 @@ export function AutomationAgentLaunchPicker({
     workspace.worktreeId,
     model,
     modern,
-    catalogAgent ?? draft.agentId
+    catalogAgent ?? agent ?? undefined
   )
   const { entries, draftForEntry } = useAutomationAgentPickerEntries(
     observed,
@@ -146,7 +151,7 @@ export function AutomationAgentLaunchPicker({
       <AgentLaunchPicker
         model={model}
         entries={entries}
-        agent={draft.agentId}
+        agent={agent}
         draftScope={scope}
         triggerLabel={
           visibleAgents.find((agent) => agent.id === draft.agentId)?.label ?? draft.agentId

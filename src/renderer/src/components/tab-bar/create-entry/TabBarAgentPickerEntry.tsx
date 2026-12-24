@@ -57,7 +57,7 @@ function BotChatPickerEntry({
 }: Omit<PickerEntryProps, 'inventory' | 'hideAgents'> & {
   bot: Bot
   agents: BotNewChatAgent[]
-  overrides: Partial<Record<TabAgentLaunchOption['agent'], string>> | undefined
+  overrides: Partial<Record<NonNullable<TabAgentLaunchOption['agent']>, string>> | undefined
 }): React.JSX.Element {
   const t = useTranslate()
   const { startSideChat } = useBotNewChatLaunch(bot, props.worktreeId)

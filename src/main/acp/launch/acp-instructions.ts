@@ -24,6 +24,8 @@ import type { AgentSessionHostStatusPresentation } from '../../../shared/agent-s
 
 /** What a launch adds so the agent's own system prompt carries the instructions. */
 export type AcpInstructionsLaunch = {
+  /** Standing context sent in the first prompt when the agent has no system prompt channel. */
+  openingContext?: string
   /** After the agent's own arguments. */
   args?: string[]
   env?: Record<string, string>
