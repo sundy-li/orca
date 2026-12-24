@@ -91,7 +91,7 @@ export function onCustomAcpAgentsChanged(listener: () => void): () => void {
 export function installCustomAcpAgentSettings(
   store: Pick<RuntimeStore, 'getSettings' | 'onSettingsChanged'> | null
 ): () => void {
-  if (!store) {
+  if (!store?.getSettings) {
     return () => {}
   }
   syncCustomAcpAgents(store.getSettings().customAcpAgents)
